@@ -802,7 +802,7 @@ function build(rep0, mode, opts) {
   };
   green(rep.arrivals, first, last, nA, kind);
   green(rep.departures, dFirst, dLast, nD, null);
-  if (opts.insertColumn !== false) insertColumn(p, opts.afterFlight ? 8 : -1);
+  if (opts.insertColumn === true) insertColumn(p, opts.afterFlight ? 8 : -1);
   verify(p);
   return p;
 }
