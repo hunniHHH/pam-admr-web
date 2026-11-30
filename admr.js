@@ -281,7 +281,7 @@ function parseSection(sec, arrival, rep) {
   for (let g = 0; g < labelText.length; g++) {
     const grp = newGroup(); grp.villa = labelText[g]; grp.y = labelY[g]; grp.adults = adults[g]; grp.children = kids[g];
     let sum = 0;
-    for (let k = 0; k < sizes[g]; k++) { const e = entries[idx++]; grp.guests.push({ name: e.name, preferred: '' }); sum += e.y; }
+    for (let k = 0; k < sizes[g]; k++) { const e = entries[idx++]; grp.guests.push({ name: e.name, preferred: '', y: e.y }); sum += e.y; }
     const mean = sum / sizes[g];
     if (Math.abs(mean - grp.y) > u(3.5)) rep.warnings.push(label + ' ' + (grp.villa.length === 0 ? 'row without villa number' : 'villa ' + grp.villa) + ': guest lines are ' + Math.round(Math.abs(mean - grp.y) / U) + 'pt off the villa label; verify guest grouping against the PDF');
     if (adults[g] >= 0 && kids[g] >= 0 && adults[g] + kids[g] !== sizes[g])
@@ -311,6 +311,7 @@ function parseSection(sec, arrival, rep) {
     }
   }
   fillPreferred(groups, entries, sizes, body, bGuestHi, bNat0);
+  splitFlights(groups, arrival, rep, label);
   const timeIn = /\b\d{1,2}:\d{2}\b/;
   for (let gi = 0; gi < groups.length; gi++) {
     const g = groups[gi];
@@ -318,9 +319,43 @@ function parseSection(sec, arrival, rep) {
     let shared = false;
     for (const sp of rep.spans) if (sp.arrival === arrival && sp.key === 'FLIGHT' && gi >= sp.first && gi <= sp.last) shared = true;
     if (g.flight.length === 0) { if (!shared) rep.warnings.push(label + ' ' + who + ': no flight / arrival text in the PDF'); }
-    else if (g.flight.split('\n').length > 3 && !/^\s*private\b/is.test(g.flight)) rep.warnings.push(label + ' ' + who + ': flight cell has several lines; check: ' + g.flight.replace(/\n/g, ' '));
+    else if (g.flight.split('\n').length > 4 && !g.guestFlights && !/^\s*private\b/is.test(g.flight)) rep.warnings.push(label + ' ' + who + ': flight cell has several lines; check: ' + g.flight.replace(/\n/g, ' '));
   }
   (arrival ? rep.arrivals : rep.departures).push(...groups);
+}
+
+
+// A villa whose guests arrive/depart on different flights: the PDF lists one flight per guest line.
+// Keep each flight on its own guest instead of one merged flight cell.
+function splitFlights(groups, arrival, rep, label) {
+  groups.forEach((g, gi) => {
+    if (g.guests.length < 2 || !g.flightRows || g.flightRows.length < 2) return;
+    for (const sp of rep.spans) if (sp.arrival === arrival && sp.key === 'FLIGHT' && gi >= sp.first && gi <= sp.last) return;
+    const rows = g.flightRows.slice().sort((a, b) => fcmp(a.y, b.y));
+    const entries = []; let cur = null;
+    for (const r of rows) {
+      if (!cur) { cur = { lines: [], ys: [] }; entries.push(cur); }
+      cur.lines.push(r.text); cur.ys.push(r.y);
+      if (/\b\d{1,2}:\d{2}\s*$/.test(r.text)) cur = null;
+    }
+    if (entries.length < 2) return;
+    const texts = entries.map((e) => e.lines.join('\n'));
+    if (new Set(texts).size < 2) return;
+    const idx = [];
+    if (entries.length === g.guests.length) { for (let i = 0; i < entries.length; i++) idx.push(i); }
+    else {
+      for (const e of entries) {
+        const ey = e.ys.reduce((a, b) => a + b, 0) / e.ys.length; let best = 0, bd = Infinity;
+        g.guests.forEach((gu, k) => { const d = Math.abs(gu.y - ey); if (d < bd) { bd = d; best = k; } });
+        idx.push(best);
+      }
+      for (let i = 1; i < idx.length; i++) if (idx[i] <= idx[i - 1]) return;
+    }
+    const gf = g.guests.map(() => '');
+    idx.forEach((k, i) => { gf[k] = texts[i]; });
+    g.guestFlights = gf;
+    rep.warnings.push(label + ' ' + (g.villa.length === 0 ? '(no villa, ' + g.guests[0].name + ')' : 'villa ' + g.villa) + ': guests have different flights; each flight was placed on its own guest row (' + gf.map((t, k) => g.guests[k].name + ' = ' + (t ? t.replace(/\n/g, ' ') : '-')).join('; ') + '). Verify.');
+  });
 }
 
 function flightHiBoundary(head, fl, ess) {
@@ -407,7 +442,7 @@ function fillCells(groups, body, lo, hi, key, arrival, rep, stat) {
   const ws = [];
   for (const w of body) if (w.cx() >= lo && w.cx() < hi && jtrim(w.text).length > 0) ws.push(w);
   const lines = linesOf(ws);
-  const per = groups.map(() => []);
+  const per = groups.map(() => []); const perRows = groups.map(() => []);
   const cellKeys = new Set();
   const n = lines.length;
   const cell = new Array(n).fill(null); const cf = new Array(n).fill(-1), cl = new Array(n).fill(-1);
@@ -439,7 +474,7 @@ function fillCells(groups, body, lo, hi, key, arrival, rep, stat) {
   for (let k = 0; k < n; k++) {
     const l = lines[k]; const text = jtrim(lineText(l));
     if (text.length === 0) continue;
-    per[whole[k] ? cf[k] : nearest(groups, l.y)].push(text);
+    { const gi = whole[k] ? cf[k] : nearest(groups, l.y); per[gi].push(text); perRows[gi].push({ y: l.y, text }); }
     if (cf[k] >= 0 && cl[k] > cf[k]) cellKeys.add(cf[k] + ':' + cl[k]);
   }
   const sep = key === 'FLIGHT' ? '\n' : ' ';
@@ -451,6 +486,7 @@ function fillCells(groups, body, lo, hi, key, arrival, rep, stat) {
       case 'PAREE': g.paree = v; break; case 'BOAT': g.boat = v; break; case 'AGENT': g.agent = v; break;
       case 'REMARK': g.remarks = v; break; default: break;
     }
+    if (key === 'FLIGHT') g.flightRows = perRows[i];
   }
   if (key === 'NAT' || key === 'REMARK') return;
   let lastEnd = -1;
@@ -478,7 +514,7 @@ function fillPreferred(groups, entries, sizes, body, lo, hi) {
     for (let k = 0; k < sizes[g]; k++) {
       const e = entries[idx++]; let best = ''; let bd = u(3.2);
       for (const l of lines) { const d = Math.abs(l.y - e.y); if (d < bd) { bd = d; best = jtrim(lineText(l)); } }
-      groups[g].guests[k] = { name: groups[g].guests[k].name, preferred: best };
+      groups[g].guests[k] = { name: groups[g].guests[k].name, preferred: best, y: groups[g].guests[k].y };
     }
   }
 }
@@ -512,6 +548,39 @@ function runs(rep, arrival, key, gs, mode, noJoin) {
         }
         if (!join) break;
         j++;
+      }
+    }
+    out.push([i, j]); i = j + 1;
+  }
+  return out;
+}
+
+
+const FC_FLIGHT = /^(fari\s*campus|fc)$/i;
+const isFC = (t) => !!t && FC_FLIGHT.test(placeName(t));
+function unitsFor(rep, arrival, groups, first, last) {
+  const us = [];
+  groups.forEach((g, gi) => {
+    if (g.guestFlights) g.guestFlights.forEach((t, k) => us.push({ g: gi, r0: first[gi] + k, r1: first[gi] + k, text: t, split: true }));
+    else us.push({ g: gi, r0: first[gi], r1: last[gi], text: valueOf(rep, arrival, 'FLIGHT', gi, g), split: false });
+  });
+  return us;
+}
+function flightRuns(rep, arrival, groups, us, mode) {
+  const out = []; let i = 0;
+  const hasTime = (t) => /\b\d{1,2}:\d{2}\b/.test(t);
+  while (i < us.length) {
+    let j = i;
+    if (mode === AM) {
+      while (j + 1 < us.length) {
+        const a = us[j], b = us[j + 1]; let join = false;
+        if (a.g !== b.g && !a.split && !b.split && sameSpan(rep, arrival, 'FLIGHT', a.g, b.g)) join = true;
+        else if (a.text.length > 0 && a.text === b.text && hasTime(a.text)) {
+          if (arrival) join = true;
+          else if (a.g === b.g) join = false;
+          else { const ba = valueOf(rep, false, 'BOAT', a.g, groups[a.g]), bb = valueOf(rep, false, 'BOAT', b.g, groups[b.g]); join = ba.length > 0 && ba === bb; }
+        }
+        if (!join) break; j++;
       }
     }
     out.push([i, j]); i = j + 1;
@@ -601,12 +670,14 @@ function addBlankPairs(p, r, arrival, pairs, ends) {
 const label = (k) => ({ ESS: 'essentialist', PAREE: 'fari paree', BOAT: 'boat', FLIGHT: 'flight' }[k] || 'travel agent');
 const villas = (gs, a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(gs[i].villa ? gs[i].villa : '(no villa)'); return o.join(', '); };
 
-function build(rep0, mode) {
+function build(rep0, mode, opts) {
+  opts = opts || {};
   const p = { mode, arrGuestRows: 0, depGuestRows: 0, arrBlankRows: 0, depBlankRows: 0, cells: [], merges: [], arrGroupEnds: [], depGroupEnds: [], notes: [], special: [], fills: [],
+    cols: COLS,
     fillAt(r, c) { for (const f of this.fills) if (r >= f[0] && r <= f[2] && c >= f[1] && c <= f[3]) return f[4]; return -1; },
     below() { return THIN; },
     above(r) { return (r === ARR_START || r === this.depStart) ? THICK : THIN; },
-    left(c) { return c === 0 ? THICK : THIN; }, right(c) { return c === COLS - 1 ? THICK : THIN; } };
+    left(c) { return c === 0 ? THICK : THIN; }, right(c) { return c === this.cols - 1 ? THICK : THIN; } };
   const normal = [0, 0]; const rep = reorder(rep0, normal); const nA = normal[0], nD = normal[1];
   for (const g of rep.arrivals) p.arrGuestRows += g.guests.length;
   for (const g of rep.departures) p.depGuestRows += g.guests.length;
@@ -648,13 +719,15 @@ function build(rep0, mode) {
     for (let g = 0; g < n; g++) {
       if (kind[g] === 'DIRECT') continue;
       const grp = rep.arrivals[g];
-      put(p, first[g], 7, flightLines(grp.flight));
-      if (last[g] > first[g]) for (const c of (bf[g] ? [6, 7] : [3, 4, 6, 7])) p.merges.push([first[g], c, last[g], c]);
+      if (grp.guestFlights) grp.guestFlights.forEach((t, k) => put(p, first[g] + k, 7, flightLines(t)));
+      else put(p, first[g], 7, flightLines(grp.flight));
+      if (last[g] > first[g]) for (const c of (bf[g] ? [6] : [3, 4, 6])) p.merges.push([first[g], c, last[g], c]);
+      if (last[g] > first[g] && !grp.guestFlights) p.merges.push([first[g], 7, last[g], 7]);
     }
   } else {
     const keys = ['ESS', 'PAREE', 'BOAT', 'FLIGHT'], cols = [3, 4, 6, 7];
     const normalArr = rep.arrivals.slice(0, nA);
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 3; k++) {
       for (const run of runs(rep, true, keys[k], normalArr, mode, bf)) {
         if (k < 2 && bf[run[0]]) continue;
         let v = valueOf(rep, true, keys[k], run[0], rep.arrivals[run[0]]);
@@ -663,6 +736,15 @@ function build(rep0, mode) {
         if (last[run[1]] > first[run[0]]) p.merges.push([first[run[0]], cols[k], last[run[1]], cols[k]]);
         if (run[1] > run[0]) p.notes.push('Arrivals ' + label(keys[k]) + " '" + v.replace(/\n/g, ' ') + "' merged over villas " + villas(rep.arrivals, run[0], run[1]));
       }
+    }
+  }
+  if (mode === AM) {
+    const us = unitsFor(rep, true, rep.arrivals.slice(0, nA), first, last);
+    for (const run of flightRuns(rep, true, rep.arrivals, us, mode)) {
+      const a = us[run[0]], b = us[run[1]];
+      put(p, a.r0, 7, flightLines(a.text));
+      if (b.r1 > a.r0) p.merges.push([a.r0, 7, b.r1, 7]);
+      if (run[1] > run[0] && a.g !== b.g) p.notes.push('Arrivals flight \'' + a.text.replace(/\n/g, ' ') + '\' merged over villas ' + villas(rep.arrivals, a.g, b.g));
     }
   }
   r = addBlankPairs(p, r, true, p.arrBlankRows / 2, p.arrGroupEnds);
@@ -688,7 +770,17 @@ function build(rep0, mode) {
   }
   const dk = ['BOAT', 'FLIGHT', 'AGENT'], dc = [2, 3, 7], dEnd = [2, 3, 8];
   const normalDep = rep.departures.slice(0, nD);
+  {
+    const us = unitsFor(rep, false, normalDep, dFirst, dLast);
+    for (const run of flightRuns(rep, false, normalDep, us, mode)) {
+      const a = us[run[0]], b = us[run[1]];
+      put(p, a.r0, 3, flightLines(a.text));
+      if (b.r1 > a.r0) p.merges.push([a.r0, 3, b.r1, 3]);
+      if (run[1] > run[0] && a.g !== b.g) p.notes.push('Departures flight \'' + a.text.replace(/\n/g, ' ') + '\' merged over villas ' + villas(rep.departures, a.g, b.g));
+    }
+  }
   for (let k = 0; k < 3; k++) {
+    if (k === 1) continue;
     for (const run of runs(rep, false, dk[k], normalDep, mode, null)) {
       const v = valueOf(rep, false, dk[k], run[0], rep.departures[run[0]]);
       put(p, dFirst[run[0]], dc[k], dk[k] === 'BOAT' ? boatLines(v) : dk[k] === 'FLIGHT' ? flightLines(v) : v);
@@ -697,6 +789,18 @@ function build(rep0, mode) {
     }
   }
   r = addBlankPairs(p, r, false, p.depBlankRows / 2, p.depGroupEnds);
+  // Fari Campus / FC flights: green row
+  const green = (grps, first0, last0, count, kinds) => {
+    for (let g = 0; g < count; g++) {
+      if (kinds && kinds[g] != null) continue;
+      const grp = grps[g];
+      if (grp.guestFlights) grp.guestFlights.forEach((t, k) => { if (isFC(t)) { p.fills.push([first0[g] + k, 0, first0[g] + k, COLS - 1, GREEN]); p.special.push((first0 === dFirst ? 'Departures' : 'Arrivals') + ' villa ' + label0(grp) + ': Fari Campus flight (light green)'); } });
+      else if (isFC(valueOf(rep, first0 === dFirst, 'FLIGHT', g, grp))) { p.fills.push([first0[g], 0, last0[g], COLS - 1, GREEN]); p.special.push((first0 === dFirst ? 'Departures' : 'Arrivals') + ' villa ' + label0(grp) + ': Fari Campus flight (light green)'); }
+    }
+  };
+  green(rep.arrivals, first, last, nA, kind);
+  green(rep.departures, dFirst, dLast, nD, null);
+  if (opts.insertColumn !== false) insertColumn(p, 8);
   verify(p);
   return p;
 }
@@ -713,11 +817,21 @@ function verify(p) {
   if (p.arrEnd >= p.depHeading || p.depEnd >= p.bottom) throw new Error('Sections overlap');
   for (const c of p.cells) for (const m of p.merges) if (c.r >= m[0] && c.r <= m[2] && c.c >= m[1] && c.c <= m[3] && (c.r !== m[0] || c.c !== m[1])) throw new Error('Value hidden inside a merged range at row ' + (c.r + 1));
 }
+
+// A new, always empty column goes in right after the arrivals Flight column (index 8 = column I).
+function insertColumn(p, at) {
+  const mv = (c) => (c >= at ? c + 1 : c);
+  for (const c of p.cells) c.c = mv(c.c);
+  const sp = (a) => { const c0 = a[0], c1 = a[1]; return [mv(c0), c0 < at && c1 >= at ? c1 + 1 : mv(c1)]; };
+  p.merges = p.merges.map((m) => { const s = sp([m[1], m[3]]); return [m[0], s[0], m[2], s[1]]; });
+  p.fills = p.fills.map((f) => { const s = sp([f[1], f[3]]); return [f[0], s[0], f[2], s[1], f[4]]; });
+  p.cols = COLS + 1; p.insertedAt = at;
+}
 const ordinal = (d) => { if (d % 100 >= 11 && d % 100 <= 13) return 'th'; switch (d % 10) { case 1: return 'st'; case 2: return 'nd'; case 3: return 'rd'; default: return 'th'; } };
 const dayLabel = (d) => String(d).padStart(2, '0') + ordinal(d);
 const title = (d, mn, y) => 'Airport Daily Report (' + dayLabel(d) + ' ' + mn + ' ' + y + ')';
 
-const Layout = { ARR_START, DEP_HEADING, DEP_START, BOTTOM, COLS, THIN, THICK, BLUE, GREEN, PM, AM, build, redRanges, boatLines, flightLines, ordinal, dayLabel, title, specialKind };
+const Layout = { ARR_START, DEP_HEADING, DEP_START, BOTTOM, COLS, INSERT_AT: 8, THIN, THICK, BLUE, GREEN, PM, AM, build, redRanges, boatLines, flightLines, ordinal, dayLabel, title, specialKind };
 if (typeof module !== 'undefined' && module.exports) module.exports = Layout; else root.AdmrLayout = Layout;
 })(typeof self !== 'undefined' ? self : this);
 /* pdf.js -> glyph-level chars and cell rectangles (same shape the Android parser gets from PDFBox). */
@@ -829,12 +943,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = A; else ro
 'use strict';
 const L = (typeof require !== 'undefined' && typeof module !== 'undefined') ? require('./layout.js') : root.AdmrLayout;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const colName = (c) => String.fromCharCode(65 + c);
+const colName = (c) => { let n = ''; c++; while (c > 0) { const m = (c - 1) % 26; n = String.fromCharCode(65 + m) + n; c = Math.floor((c - 1) / 26); } return n; };
+const colIdx = (n) => { let c = 0; for (const ch of n) c = c * 26 + ch.charCodeAt(0) - 64; return c - 1; };
 const A1 = (r, c) => colName(c) + (r + 1);
 function parseRef(a) { const m = /^([A-Z]+)(\d+)$/.exec(a); let c = 0; for (const ch of m[1]) c = c * 26 + ch.charCodeAt(0) - 64; return [parseInt(m[2], 10) - 1, c - 1]; }
 const BORDER = { 1: 'thin', 2: 'medium', 3: 'thick' };
 
 async function build(JSZipLib, templateB64, report, plan, year) {
+  const NC = plan.cols || L.COLS; const INS = NC > L.COLS ? (plan.insertedAt != null ? plan.insertedAt : L.INSERT_AT) : -1;
+  const tcol = (c) => (INS < 0 || c < INS ? c : c - 1); // plan column -> template column (inserted column copies the one before it)
+  const mvc = (c) => (INS >= 0 && c >= INS ? c + 1 : c); // template column -> sheet column
   const zip = await JSZipLib.loadAsync(templateB64, { base64: true });
   let sheet = await zip.file('xl/worksheets/sheet1.xml').async('string');
   let styles = await zip.file('xl/styles.xml').async('string');
@@ -876,7 +994,7 @@ async function build(JSZipLib, templateB64, report, plan, year) {
     const key = baseId + ':' + c; if (headStyles.has(key)) return headStyles.get(key);
     const base = xfs[baseId]; const bid = borders.length; // new border: thick top/bottom, thick outer left/right, thin dividers
     const side = (n, w) => '<' + n + ' style="' + BORDER[w] + '"><color rgb="FF000000"/></' + n + '>';
-    borders.push('<border>' + side('left', c === 0 ? 3 : 1) + side('right', c === L.COLS - 1 ? 3 : 1) + side('top', 3) + side('bottom', 3) + '<diagonal/></border>');
+    borders.push('<border>' + side('left', c === 0 ? 3 : 1) + side('right', c === NC - 1 ? 3 : 1) + side('top', 3) + side('bottom', 3) + '<diagonal/></border>');
     let xf = base.replace(/borderId="\d+"/, 'borderId="' + bid + '"'); if (!/applyBorder=/.test(xf)) xf = xf.replace(/^<xf /, '<xf applyBorder="1" ');
     xfs.push(xf); headStyles.set(key, xfs.length - 1); return xfs.length - 1;
   };
@@ -890,13 +1008,23 @@ async function build(JSZipLib, templateB64, report, plan, year) {
   const htOf = (i) => { const r = rowAt(i); const x = r && /ht="([\d.]+)"/.exec(r.attrs); return x ? x[1] : '45.75'; };
   const arrH = htOf(L.ARR_START), depH = htOf(L.DEP_START);
   const baseOf = (i, c) => { const r = rowAt(i); const x = r && new RegExp('<c r="' + colName(c) + (i + 1) + '"[^>]*? s="(\\d+)"').exec(r.inner); return x ? parseInt(x[1], 10) : 0; };
-  const arrBase = [], depBase = []; for (let c = 0; c < L.COLS; c++) { arrBase.push(baseOf(L.ARR_START, c)); depBase.push(baseOf(L.DEP_START, c)); }
+  const arrBase = [], depBase = []; for (let c = 0; c < NC; c++) { const t = c === INS ? INS - 1 : tcol(c); arrBase.push(baseOf(L.ARR_START, t)); depBase.push(baseOf(L.DEP_START, t)); }
 
   const shifted = (i, d, restyle) => {
     const r = rowAt(i); if (!r) return '';
-    const ni = i + d; let inner = r.inner.replace(/<c r="([A-Z]+)\d+"/g, '<c r="$1' + (ni + 1) + '"');
-    if (restyle) inner = inner.replace(/<c r="([A-Z])\d+" s="(\d+)"/g, (all, col, s) => { const c = col.charCodeAt(0) - 65; return c < L.COLS ? '<c r="' + col + (ni + 1) + '" s="' + headStyle(parseInt(s, 10), c) + '"' : all; });
-    return '<row r="' + (ni + 1) + '"' + r.attrs + (inner ? '>' + inner + '</row>' : '/>');
+    const ni = i + d; let prevStyle = null;
+    const inner = r.inner.replace(/<c r="([A-Z]+)\d+"([^>]*?)(\/>|>[\s\S]*?<\/c>)/g, (all, col, attrs, rest) => {
+      const c = colIdx(col); let pre = '';
+      const sm = /\ss="(\d+)"/.exec(attrs); const sid = sm ? parseInt(sm[1], 10) : null;
+      const sty = (id, cc) => (restyle && id != null && cc < NC ? headStyle(id, cc) : id);
+      if (INS >= 0 && c === INS - 1) prevStyle = sid;
+      if (INS >= 0 && c === INS && prevStyle != null) pre = '<c r="' + colName(INS) + (ni + 1) + '" s="' + sty(prevStyle, INS) + '"/>';
+      const nc = mvc(c); let a2 = attrs;
+      if (sid != null) a2 = attrs.replace(/(\ss=")\d+"/, '$1' + sty(sid, nc) + '"');
+      return pre + '<c r="' + colName(nc) + (ni + 1) + '"' + a2 + rest;
+    });
+    const at = r.attrs.replace(/\s*spans="[^"]*"/, '');
+    return '<row r="' + (ni + 1) + '"' + at + (inner ? '>' + inner + '</row>' : '/>');
   };
 
   // ---------- cell content
@@ -920,7 +1048,7 @@ async function build(JSZipLib, templateB64, report, plan, year) {
   };
   const bodyRows = (start, end, arrival, ht) => {
     let out = '';
-    for (let r = start; r <= end; r++) { out += '<row r="' + (r + 1) + '" ht="' + ht + '" customHeight="1">'; for (let c = 0; c < L.COLS; c++) out += cellXml(r, c, arrival); out += '</row>'; }
+    for (let r = start; r <= end; r++) { out += '<row r="' + (r + 1) + '" ht="' + ht + '" customHeight="1">'; for (let c = 0; c < NC; c++) out += cellXml(r, c, arrival); out += '</row>'; }
     return out;
   };
 
@@ -948,18 +1076,32 @@ async function build(JSZipLib, templateB64, report, plan, year) {
   const reM = /<mergeCell ref="([A-Z]+\d+):([A-Z]+\d+)"\/>/g; let mm;
   while ((mm = reM.exec(tail)) !== null) {
     const a = parseRef(mm[1]), b = parseRef(mm[2]); const m4 = [a[0], a[1], b[0], b[1]];
-    if (m4[2] < L.ARR_START) keep.push(m4);
+    const sh = (x) => { if (INS < 0) return x; const c0 = x[1], c1 = x[3]; return [x[0], mvc(c0), x[2], c0 < INS && c1 >= INS ? c1 + 1 : mvc(c1)]; };
+    if (m4[2] < L.ARR_START) keep.push(sh(m4));
     else if (m4[0] >= L.ARR_START && m4[2] < L.DEP_HEADING) { /* rebuilt */ }
-    else if (m4[0] >= L.DEP_HEADING && m4[2] < L.DEP_START) keep.push([m4[0] + plan.deltaA, m4[1], m4[2] + plan.deltaA, m4[3]]);
+    else if (m4[0] >= L.DEP_HEADING && m4[2] < L.DEP_START) keep.push(sh([m4[0] + plan.deltaA, m4[1], m4[2] + plan.deltaA, m4[3]]));
     else if (m4[0] >= L.DEP_START && m4[2] < L.BOTTOM) { /* rebuilt */ }
-    else if (m4[0] >= L.BOTTOM) keep.push([m4[0] + plan.deltaA + plan.deltaD, m4[1], m4[2] + plan.deltaA + plan.deltaD, m4[3]]);
+    else if (m4[0] >= L.BOTTOM) keep.push(sh([m4[0] + plan.deltaA + plan.deltaD, m4[1], m4[2] + plan.deltaA + plan.deltaD, m4[3]]));
     else throw new Error('Template merged range crosses a section boundary');
   }
   const all = keep.concat(plan.merges);
   const mergeXml = '<mergeCells count="' + all.length + '">' + all.map((x) => '<mergeCell ref="' + A1(x[0], x[1]) + ':' + A1(x[2], x[3]) + '"/>').join('') + '</mergeCells>';
   const newTail = tail.replace(/<mergeCells[\s\S]*?<\/mergeCells>/, mergeXml);
 
-  let newSheet = head + '<sheetData>' + sd + '</sheetData>' + newTail;
+  let headX = head;
+  if (INS >= 0) headX = head.replace(/<cols>([\s\S]*?)<\/cols>/, (all, body) => {
+    let out = '', wH = '9.75';
+    body.replace(/<col [^>]*\/>/g, (e) => {
+      const mn = +/min="(\d+)"/.exec(e)[1], mx = +/max="(\d+)"/.exec(e)[1], w = /width="([\d.]+)"/.exec(e)[1];
+
+      const n0 = mn >= INS + 1 ? mn + 1 : mn, n1 = mx >= INS + 1 ? mx + 1 : mx;
+      out += '<col customWidth="1" min="' + n0 + '" max="' + n1 + '" width="' + w + '"/>';
+      if (mx === INS) out += '<col customWidth="1" min="' + (INS + 1) + '" max="' + (INS + 1) + '" width="' + wH + '"/>';
+      return e;
+    });
+    return '<cols>' + out + '</cols>';
+  });
+  let newSheet = headX + '<sheetData>' + sd + '</sheetData>' + newTail;
   const dim = /<dimension[^>]*\/>/; if (dim.test(newSheet)) newSheet = newSheet.replace(dim, '');
 
   // styles back
