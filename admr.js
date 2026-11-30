@@ -790,12 +790,13 @@ function build(rep0, mode, opts) {
   }
   r = addBlankPairs(p, r, false, p.depBlankRows / 2, p.depGroupEnds);
   // Fari Campus / FC flights: green row
+  const gf = (first0, a, b) => { const fc = first0 === dFirst ? 3 : 7; p.fills.push([a, 1, b, 1, GREEN]); p.fills.push([a, fc, b, fc, GREEN]); }; // guest name + flight cell only, villa column untouched
   const green = (grps, first0, last0, count, kinds) => {
     for (let g = 0; g < count; g++) {
       if (kinds && kinds[g] != null) continue;
       const grp = grps[g];
-      if (grp.guestFlights) grp.guestFlights.forEach((t, k) => { if (isFC(t)) { p.fills.push([first0[g] + k, 0, first0[g] + k, COLS - 1, GREEN]); p.special.push((first0 === dFirst ? 'Departures' : 'Arrivals') + ' villa ' + label0(grp) + ': Fari Campus flight (light green)'); } });
-      else if (isFC(valueOf(rep, first0 === dFirst, 'FLIGHT', g, grp))) { p.fills.push([first0[g], 0, last0[g], COLS - 1, GREEN]); p.special.push((first0 === dFirst ? 'Departures' : 'Arrivals') + ' villa ' + label0(grp) + ': Fari Campus flight (light green)'); }
+      if (grp.guestFlights) grp.guestFlights.forEach((t, k) => { if (isFC(t)) { gf(first0, first0[g] + k, first0[g] + k); p.special.push((first0 === dFirst ? 'Departures' : 'Arrivals') + ' villa ' + label0(grp) + ': Fari Campus flight (light green)'); } });
+      else if (isFC(valueOf(rep, first0 === dFirst, 'FLIGHT', g, grp))) { gf(first0, first0[g], last0[g]); p.special.push((first0 === dFirst ? 'Departures' : 'Arrivals') + ' villa ' + label0(grp) + ': Fari Campus flight (light green)'); }
     }
   };
   green(rep.arrivals, first, last, nA, kind);
