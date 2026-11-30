@@ -764,7 +764,7 @@ function build(rep0, mode, opts) {
       p.special.push('Departures villa ' + label0(grp) + ': ' + text + ' (merged, light blue, moved to the bottom)');
       continue;
     }
-    if (dLast[g] > dFirst[g]) p.merges.push([dFirst[g], 6, dLast[g], 6]);
+    if (mode !== AM && dLast[g] > dFirst[g]) p.merges.push([dFirst[g], 6, dLast[g], 6]); // AM Final: Received time is merged per boat instead
     if (dLast[g] > dFirst[g]) p.merges.push([dFirst[g], 11, dLast[g], 11]);
     p.merges.push([dFirst[g], 4, dLast[g], 5]); p.merges.push([dFirst[g], 9, dLast[g], 10]);
   }
@@ -785,6 +785,7 @@ function build(rep0, mode, opts) {
       const v = valueOf(rep, false, dk[k], run[0], rep.departures[run[0]]);
       put(p, dFirst[run[0]], dc[k], dk[k] === 'BOAT' ? boatLines(v) : dk[k] === 'FLIGHT' ? flightLines(v) : v);
       if (dLast[run[1]] > dFirst[run[0]] || dEnd[k] > dc[k]) p.merges.push([dFirst[run[0]], dc[k], dLast[run[1]], dEnd[k]]);
+      if (k === 0 && mode === AM && dLast[run[1]] > dFirst[run[0]]) p.merges.push([dFirst[run[0]], 6, dLast[run[1]], 6]); // Received time merged per boat (AM Final)
       if (run[1] > run[0]) p.notes.push('Departures ' + label(dk[k]) + " '" + v.replace(/\n/g, ' ') + "' merged over villas " + villas(rep.departures, run[0], run[1]));
     }
   }
@@ -801,7 +802,7 @@ function build(rep0, mode, opts) {
   };
   green(rep.arrivals, first, last, nA, kind);
   green(rep.departures, dFirst, dLast, nD, null);
-  if (opts.insertColumn !== false) insertColumn(p, 8);
+  if (opts.insertColumn !== false) insertColumn(p, opts.afterFlight ? 8 : -1);
   verify(p);
   return p;
 }
@@ -821,12 +822,17 @@ function verify(p) {
 
 // A new, always empty column goes in right after the arrivals Flight column (index 8 = column I).
 function insertColumn(p, at) {
+  const flight = at >= 0; if (!flight) at = 1e9;
   const mv = (c) => (c >= at ? c + 1 : c);
   for (const c of p.cells) c.c = mv(c.c);
   const sp = (a) => { const c0 = a[0], c1 = a[1]; return [mv(c0), c0 < at && c1 >= at ? c1 + 1 : mv(c1)]; };
   p.merges = p.merges.map((m) => { const s = sp([m[1], m[3]]); return [m[0], s[0], m[2], s[1]]; });
   p.fills = p.fills.map((f) => { const s = sp([f[1], f[3]]); return [f[0], s[0], f[2], s[1], f[4]]; });
-  p.cols = COLS + 1; p.insertedAt = at;
+  // second always-empty column after the last one (Luggage count)
+  const last = flight ? COLS : COLS - 1; // last column index so far
+  p.merges = p.merges.map((m) => (m[3] === last ? [m[0], m[1], m[2], last + 1] : m));
+  p.fills = p.fills.map((f) => (f[3] === last ? [f[0], f[1], f[2], last + 1, f[4]] : f));
+  p.cols = COLS + (flight ? 2 : 1); p.insertedAt = flight ? at : -1; p.appended = true;
 }
 const ordinal = (d) => { if (d % 100 >= 11 && d % 100 <= 13) return 'th'; switch (d % 10) { case 1: return 'st'; case 2: return 'nd'; case 3: return 'rd'; default: return 'th'; } };
 const dayLabel = (d) => String(d).padStart(2, '0') + ordinal(d);
@@ -951,9 +957,9 @@ function parseRef(a) { const m = /^([A-Z]+)(\d+)$/.exec(a); let c = 0; for (cons
 const BORDER = { 1: 'thin', 2: 'medium', 3: 'thick' };
 
 async function build(JSZipLib, templateB64, report, plan, year) {
-  const NC = plan.cols || L.COLS; const INS = NC > L.COLS ? (plan.insertedAt != null ? plan.insertedAt : L.INSERT_AT) : -1;
-  const tcol = (c) => (INS < 0 || c < INS ? c : c - 1); // plan column -> template column (inserted column copies the one before it)
-  const mvc = (c) => (INS >= 0 && c >= INS ? c + 1 : c); // template column -> sheet column
+  const NC = plan.cols || L.COLS; const EXTRA = plan.appended ? 1 : 0; const LASTT = L.COLS - 1; const INS = NC > L.COLS && plan.insertedAt !== -1 ? (plan.insertedAt != null ? plan.insertedAt : L.INSERT_AT) : -1;
+  const tcol = (c) => (EXTRA && c === NC - 1 ? LASTT : INS < 0 || c < INS ? c : c - 1); // plan column -> template column (inserted column copies the one before it)
+  const mvc = (c) => c + (INS >= 0 && c >= INS ? 1 : 0) + (EXTRA && c >= L.COLS ? 1 : 0); // template column -> sheet column
   const zip = await JSZipLib.loadAsync(templateB64, { base64: true });
   let sheet = await zip.file('xl/worksheets/sheet1.xml').async('string');
   let styles = await zip.file('xl/styles.xml').async('string');
@@ -1009,7 +1015,7 @@ async function build(JSZipLib, templateB64, report, plan, year) {
   const htOf = (i) => { const r = rowAt(i); const x = r && /ht="([\d.]+)"/.exec(r.attrs); return x ? x[1] : '45.75'; };
   const arrH = htOf(L.ARR_START), depH = htOf(L.DEP_START);
   const baseOf = (i, c) => { const r = rowAt(i); const x = r && new RegExp('<c r="' + colName(c) + (i + 1) + '"[^>]*? s="(\\d+)"').exec(r.inner); return x ? parseInt(x[1], 10) : 0; };
-  const arrBase = [], depBase = []; for (let c = 0; c < NC; c++) { const t = c === INS ? INS - 1 : tcol(c); arrBase.push(baseOf(L.ARR_START, t)); depBase.push(baseOf(L.DEP_START, t)); }
+  const arrBase = [], depBase = []; for (let c = 0; c < NC; c++) { const t = c === INS && !(EXTRA && c === NC - 1) ? INS - 1 : tcol(c); arrBase.push(baseOf(L.ARR_START, t)); depBase.push(baseOf(L.DEP_START, t)); }
 
   const shifted = (i, d, restyle) => {
     const r = rowAt(i); if (!r) return '';
@@ -1022,7 +1028,8 @@ async function build(JSZipLib, templateB64, report, plan, year) {
       if (INS >= 0 && c === INS && prevStyle != null) pre = '<c r="' + colName(INS) + (ni + 1) + '" s="' + sty(prevStyle, INS) + '"/>';
       const nc = mvc(c); let a2 = attrs;
       if (sid != null) a2 = attrs.replace(/(\ss=")\d+"/, '$1' + sty(sid, nc) + '"');
-      return pre + '<c r="' + colName(nc) + (ni + 1) + '"' + a2 + rest;
+      const post = EXTRA && c === LASTT && sid != null ? '<c r="' + colName(NC - 1) + (ni + 1) + '" s="' + sty(sid, NC - 1) + '"/>' : '';
+      return pre + '<c r="' + colName(nc) + (ni + 1) + '"' + a2 + rest + post;
     });
     const at = r.attrs.replace(/\s*spans="[^"]*"/, '');
     return '<row r="' + (ni + 1) + '"' + at + (inner ? '>' + inner + '</row>' : '/>');
@@ -1064,7 +1071,7 @@ async function build(JSZipLib, templateB64, report, plan, year) {
       inner = inner.replace(/<c r="A1"( s="\d+")?[^>]*?(?:\/>|>[\s\S]*?<\/c>)/, (all, s) => '<c r="A1"' + (s || '') + ' t="inlineStr"><is><t>' + esc(title) + '</t></is></c>');
     }
     if (i === L.ARR_START - 1) inner = null;
-    if (inner === null) sd += shifted(i, 0, true); else sd += '<row r="' + (i + 1) + '"' + r.attrs + (inner ? '>' + inner + '</row>' : '/>');
+    if (inner === null) sd += shifted(i, 0, true); else if (INS >= 0 || EXTRA) { r.inner = inner; sd += shifted(i, 0, false); } else sd += '<row r="' + (i + 1) + '"' + r.attrs + (inner ? '>' + inner + '</row>' : '/>');
   }
   sd += bodyRows(L.ARR_START, plan.arrEnd, true, arrH);
   for (let i = L.DEP_HEADING; i < L.DEP_START; i++) sd += shifted(i, plan.deltaA, i === L.DEP_START - 1);
@@ -1077,7 +1084,7 @@ async function build(JSZipLib, templateB64, report, plan, year) {
   const reM = /<mergeCell ref="([A-Z]+\d+):([A-Z]+\d+)"\/>/g; let mm;
   while ((mm = reM.exec(tail)) !== null) {
     const a = parseRef(mm[1]), b = parseRef(mm[2]); const m4 = [a[0], a[1], b[0], b[1]];
-    const sh = (x) => { if (INS < 0) return x; const c0 = x[1], c1 = x[3]; return [x[0], mvc(c0), x[2], c0 < INS && c1 >= INS ? c1 + 1 : mvc(c1)]; };
+    const sh = (x) => { if (INS < 0 && !EXTRA) return x; const c0 = x[1], c1 = x[3]; return [x[0], mvc(c0), x[2], EXTRA && c1 === LASTT ? NC - 1 : c0 < INS && c1 >= INS ? c1 + 1 : mvc(c1)]; };
     if (m4[2] < L.ARR_START) keep.push(sh(m4));
     else if (m4[0] >= L.ARR_START && m4[2] < L.DEP_HEADING) { /* rebuilt */ }
     else if (m4[0] >= L.DEP_HEADING && m4[2] < L.DEP_START) keep.push(sh([m4[0] + plan.deltaA, m4[1], m4[2] + plan.deltaA, m4[3]]));
@@ -1090,14 +1097,16 @@ async function build(JSZipLib, templateB64, report, plan, year) {
   const newTail = tail.replace(/<mergeCells[\s\S]*?<\/mergeCells>/, mergeXml);
 
   let headX = head;
-  if (INS >= 0) headX = head.replace(/<cols>([\s\S]*?)<\/cols>/, (all, body) => {
+  const INSX = INS >= 0 ? INS : 1e9;
+  if (INS >= 0 || EXTRA) headX = head.replace(/<cols>([\s\S]*?)<\/cols>/, (all, body) => {
     let out = '', wH = '9.75';
     body.replace(/<col [^>]*\/>/g, (e) => {
       const mn = +/min="(\d+)"/.exec(e)[1], mx = +/max="(\d+)"/.exec(e)[1], w = /width="([\d.]+)"/.exec(e)[1];
 
-      const n0 = mn >= INS + 1 ? mn + 1 : mn, n1 = mx >= INS + 1 ? mx + 1 : mx;
+      const n0 = mn >= INSX + 1 ? mn + 1 : mn, n1 = mx >= INSX + 1 ? mx + 1 : mx;
       out += '<col customWidth="1" min="' + n0 + '" max="' + n1 + '" width="' + w + '"/>';
-      if (mx === INS) out += '<col customWidth="1" min="' + (INS + 1) + '" max="' + (INS + 1) + '" width="' + wH + '"/>';
+      if (mx === INSX) out += '<col customWidth="1" min="' + (INS + 1) + '" max="' + (INS + 1) + '" width="' + wH + '"/>';
+      if (EXTRA && mx === L.COLS) out += '<col customWidth="1" min="' + (NC) + '" max="' + (NC) + '" width="' + w + '"/>';
       return e;
     });
     return '<cols>' + out + '</cols>';
