@@ -71,6 +71,9 @@ footer{font-size:12px;color:var(--muted);text-align:center;display:flex;flex-dir
       <button class="btn alt" id="dayLoad">Load days</button>
       <select id="daySel" hidden style="font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></select>
       <button class="btn" id="dayPdf" hidden>Make PDF for this day</button>
+      <div style="font-size:.85rem;opacity:.75">Sheet not connected? Pick an ADMR Excel file instead:</div>
+      <input id="xlsxFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      <button class="btn alt" id="xlsxPdf">Make PDF from an Excel file</button>
       <div id="dayStatus" role="status" aria-live="polite" style="font-size:.9rem"></div>
     </div>
   </section>
@@ -82,7 +85,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;display:flex;flex-dir
   </section>
 
   <footer>
-    <div>Version 10 · Developer: Hunain</div>
+    <div>Version 11 · Developer: Hunain</div>
     <div>Use at your own risk. Always check the Excel against the Boat Movement PDF before operational use.</div>
   </footer>
 </main>
@@ -234,5 +237,19 @@ $('dayPdf').onclick = async () => {
     st.textContent = 'PDF ready: ' + o.name + ' (' + o.pages + ' pages). Check it before use.';
   } catch (e) { st.textContent = e && e.code === 'declined' ? 'Save cancelled.' : 'Could not make the PDF: ' + (e && e.message ? e.message : e); }
   $('dayPdf').disabled = false;
+};
+$('xlsxPdf').onclick = () => $('xlsxFile').click();
+$('xlsxFile').onchange = async () => {
+  const f = $('xlsxFile').files[0], st = $('dayStatus'); if (!f) return;
+  st.textContent = 'Making the PDF…';
+  try {
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    if (!self.PDFLib) await loadScript('pdf-lib.min.js');
+    if (!self.AdmrPdf) await loadScript('pdfmaker.js');
+    const o = await AdmrPdf.make(JSZip, bytes, { paper: 'A4', tab: f.name.replace(/\.xlsx$/i, '') });
+    await giveFile(o.bytes, o.name, 'application/pdf');
+    st.textContent = 'PDF ready: ' + o.name + ' (' + o.pages + ' pages). Check it before use.';
+  } catch (e) { st.textContent = e && e.code === 'declined' ? 'Save cancelled.' : 'Could not make the PDF: ' + (e && e.message ? e.message : e); }
+  $('xlsxFile').value = '';
 };
 </script>
