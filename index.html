@@ -55,6 +55,12 @@ footer{font-size:12px;color:var(--muted);text-align:center;display:flex;flex-dir
     <button class="btn" id="pick">Choose Boat Movement PDF</button>
     <div id="status" role="status" aria-live="polite">Pick a PDF to start.</div>
     <button class="btn alt" id="save" hidden>Save Excel file</button>
+    <button class="btn alt" id="send" hidden>Send to my Google Sheet</button>
+    <div id="sendForm" hidden style="display:flex;flex-direction:column;gap:8px">
+      <input id="relayUrl" type="url" placeholder="Web app link (https://script.google.com/…/exec)" autocomplete="off" style="font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+      <input id="relaySecret" type="text" placeholder="Secret" autocomplete="off" style="font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+      <button class="btn" id="sendGo">Send now</button>
+    </div>
   </section>
 
   <div id="checker" class="check" hidden></div>
@@ -64,7 +70,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;display:flex;flex-dir
   </section>
 
   <footer>
-    <div>Version 3 · Developer: Hunain</div>
+    <div>Version 4 · Developer: Hunain</div>
     <div>Use at your own risk. Always check the Excel against the Boat Movement PDF before operational use.</div>
   </footer>
 </main>
@@ -91,7 +97,7 @@ function showChecker(issues, err) {
   else { el.className = 'check good'; el.innerHTML = '<strong>No issues found</strong>Every room’s guest count matches the names found.'; }
 }
 async function run() {
-  if (busy) { again = true; return; } busy = true; result = null; $('save').hidden = true; $('detailsCard').hidden = true; $('checker').hidden = true;
+  if (busy) { again = true; return; } busy = true; result = null; $('save').hidden = true; $('send').hidden = true; $('sendForm').style.display = 'none'; $('detailsCard').hidden = true; $('checker').hidden = true;
   $('status').textContent = 'Reading ' + file.name + '…';
   try {
     const data = new Uint8Array(await file.arrayBuffer());
@@ -124,12 +130,32 @@ async function run() {
     t += '\nIMPORTANT: verify the output against the Boat Movement PDF before operational use.';
     result = { bytes, name };
     showChecker(issues); $('details').textContent = t; $('detailsCard').hidden = false;
-    $('status').textContent = 'Ready: ' + name; $('save').hidden = false;
+    $('status').textContent = 'Ready: ' + name; $('save').hidden = false; $('send').hidden = false; $('sendForm').hidden = true; $('sendForm').style.display = 'none';
   } catch (e) {
     const msg = e && e.message ? e.message : String(e);
     $('status').textContent = 'Could not convert this PDF.'; showChecker([], msg);
   } finally { busy = false; if (again) { again = false; run(); } }
 }
+const LS = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+$('relayUrl').value = LS.get('admr_relay_url'); $('relaySecret').value = LS.get('admr_relay_secret');
+$('send').onclick = () => { $('sendForm').style.display = $('sendForm').style.display === 'none' ? 'flex' : 'none'; };
+async function relaySend(replace) {
+  const url = $('relayUrl').value.trim(), secret = $('relaySecret').value.trim();
+  if (!/^https:\/\/script\.google\.com\//.test(url)) { $('status').textContent = 'Paste the Web app link (it starts with https://script.google.com/).'; return; }
+  if (!secret) { $('status').textContent = 'Enter the secret you set in the script.'; return; }
+  LS.set('admr_relay_url', url); LS.set('admr_relay_secret', secret);
+  const tab = result.name.replace(/^ADMR-(AM-Final|PM-Draft)-/, '').replace(/-[A-Za-z]{3}\.xlsx$/, '');
+  let bin = ''; const u8 = result.bytes; for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+  $('status').textContent = 'Sending to your Google Sheet…'; $('sendGo').disabled = true;
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ secret, tab, replace: !!replace, xlsx: btoa(bin) }) });
+    const j = JSON.parse(await res.text());
+    if (j.exists && !replace) { if (confirm('Tab ' + tab + ' already exists. Replace it with this report? The old tab will be deleted.')) { $('sendGo').disabled = false; return relaySend(true); } $('status').textContent = 'Cancelled. Nothing was changed.'; }
+    else $('status').textContent = j.ok ? 'Done: ' + j.message + ' Compare it with the PDF before use.' : 'Google Sheet not changed: ' + (j.error || j.message);
+  } catch (e) { $('status').textContent = 'Could not reach your Google Sheet: ' + (e && e.message ? e.message : e) + '. Check the link and that access is set to Anyone.'; }
+  $('sendGo').disabled = false;
+}
+$('sendGo').onclick = () => { if (result) relaySend(false); };
 $('save').onclick = async () => {
   if (!result) return;
   try {
