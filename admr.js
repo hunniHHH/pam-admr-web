@@ -802,6 +802,16 @@ function build(rep0, mode, opts) {
   };
   green(rep.arrivals, first, last, nA, kind);
   green(rep.departures, dFirst, dLast, nD, null);
+  // Arrivals: Travel Agent says "Media Trip" / "FAM Trip" (with or without a company name): put "(Media Trip)" / "(FAM Trip)" in Remarks
+  for (let g = 0; g < nA; g++) {
+    if (kind[g] != null) continue;
+    const grp = rep.arrivals[g];
+    const ag = String(valueOf(rep, true, 'AGENT', g, grp) || '');
+    const tag = /\bmedia[\s\-]*trip\b/i.test(ag) ? 'Media Trip' : /\bfam[\s\-]*trip\b/i.test(ag) ? 'FAM Trip' : null;
+    if (!tag) continue;
+    put(p, first[g], 10, '(' + tag + ')');
+    p.special.push('Arrivals villa ' + label0(grp) + ': Travel Agent is ' + tag + ', so "(' + tag + ')" was put in Remarks');
+  }
   if (opts.insertColumn === true) insertColumn(p, opts.afterFlight ? 8 : -1);
   verify(p);
   return p;
