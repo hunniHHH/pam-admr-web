@@ -622,6 +622,7 @@ function directText(arrival, flight) { const n = placeName(flight); return n ? '
 function isDirect(rep, arrival, idx, g) {
   const boat = valueOf(rep, arrival, 'BOAT', idx, g).replace(/\n/g, ' ');
   if (/\bown\s*transfer\b/is.test(boat)) return true;
+  if (/\bteam\s*mate\s+ferry\b/is.test(boat)) return true; // Teammate Ferry: blue row at the bottom, like a direct transfer
   const name = placeName(valueOf(rep, arrival, 'FLIGHT', idx, g));
   if (name.toLowerCase() === 'rcm') return true;
   if (!arrival && g.villa && !NUMERIC_VILLA.test(g.villa) && name && !FLIGHT_CODE.test(name)) return true;
@@ -796,6 +797,7 @@ function build(rep0, mode, opts) {
     for (let g = 0; g < count; g++) {
       if (kinds && kinds[g] != null) continue;
       const grp = grps[g];
+      if (/^gt$/i.test((grp.villa || '').trim())) { p.fills.push([first0[g], 0, last0[g], 0, GREEN]); p.special.push((first0 === dFirst ? 'Departures' : 'Arrivals') + ' villa GT: villa cell light green'); }
       if (grp.guestFlights) grp.guestFlights.forEach((t, k) => { if (isFC(t)) { gf(first0, first0[g] + k, first0[g] + k); p.special.push((first0 === dFirst ? 'Departures' : 'Arrivals') + ' villa ' + label0(grp) + ': Fari Campus flight (light green)'); } });
       else if (isFC(valueOf(rep, first0 === dFirst, 'FLIGHT', g, grp))) { gf(first0, first0[g], last0[g]); p.special.push((first0 === dFirst ? 'Departures' : 'Arrivals') + ' villa ' + label0(grp) + ': Fari Campus flight (light green)'); }
     }
