@@ -971,6 +971,12 @@ const BORDER = { 1: 'thin', 2: 'medium', 3: 'thick' };
 // A very narrow empty column A in front of the table (as in the ADMR sheet): shifts every cell, merge and column one to the right.
 const GAP_WIDTH = '1.0';
 function shiftRef(v) { return v.replace(/(\$?)([A-Z]{1,3})(\$?)(\d+)/g, (m, d1, col, d2, row) => d1 + colName(colIdx(col) + 1) + d2 + row); }
+function topGap(xml) {
+  xml = xml.replace(/<row r="(\d+)"/g, (m, r) => '<row r="' + (+r + 1) + '"');
+  xml = xml.replace(/<c r="([A-Z]+)(\d+)"/g, (m, c, r) => '<c r="' + c + (+r + 1) + '"');
+  xml = xml.replace(/ (ref|sqref|activeCell|topLeftCell)="([^"]*)"/g, (m, k, v) => ' ' + k + '="' + v.replace(/(\$?[A-Z]{1,3}\$?)(\d+)/g, (a, c, r) => c + (+r + 1)) + '"');
+  return xml.replace(/<sheetData>/, '<sheetData><row r="1" ht="4.5" customHeight="1"/>');
+}
 function leftGap(xml) {
   xml = xml.replace(/<c r="([A-Z]+)(\d+)"/g, (m, c, r) => '<c r="' + colName(colIdx(c) + 1) + r + '"');
   xml = xml.replace(/ (ref|sqref|activeCell|topLeftCell)="([^"]*)"/g, (m, k, v) => ' ' + k + '="' + shiftRef(v) + '"');
@@ -1143,7 +1149,7 @@ async function build(JSZipLib, templateB64, report, plan, year, xopts) {
   // styles back
   const putList = (tag, items) => { styles = styles.replace(new RegExp('<' + tag + '( [^>]*)?>[\\s\\S]*?</' + tag + '>'), (all, attrs) => '<' + tag + ' count="' + items.length + '"' + (attrs ? attrs.replace(/\s*count="\d+"/, '') : '') + '>' + items.join('') + '</' + tag + '>'); };
   putList('fonts', fonts); putList('fills', fills); putList('borders', borders); putList('cellXfs', xfs);
-  if (!xopts || xopts.gapColumn !== false) newSheet = leftGap(newSheet);
+  if (!xopts || xopts.gapColumn !== false) newSheet = leftGap(topGap(newSheet));
   zip.file('xl/styles.xml', styles); zip.file('xl/worksheets/sheet1.xml', newSheet);
   let wbx = await zip.file('xl/workbook.xml').async('string');
   zip.file('xl/workbook.xml', wbx.replace('name="Draft"', 'name="' + L.dayLabel(report.day) + '"'));
