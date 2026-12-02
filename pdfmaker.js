@@ -528,5 +528,16 @@ async function make(JSZipLib, xlsxBytes, opts) {
   const bytes = await makePdf(L, [...Array(L.pages.length).keys()]);
   return { bytes, name, pages: L.pages.length };
 }
-root.AdmrPdf = { make, xlsxToSheet };
+async function makeFromSheet(sheet, opts) {
+  opts = opts || {};
+  await measureFonts();
+  const model = buildModel(sheet);
+  if (!model) throw new Error("That day looks empty.");
+  const L = layout(model, fontsCache.f, PAPER[opts.paper || "A4"], opts.textSize || 1);
+  const name = "ADMR - " + findDate(model, opts.tab || "") + ".pdf";
+  __title = name.replace(/\.pdf$/i, "");
+  const bytes = await makePdf(L, [...Array(L.pages.length).keys()]);
+  return { bytes, name, pages: L.pages.length };
+}
+root.AdmrPdf = { make, makeFromSheet, xlsxToSheet };
 })(typeof window !== 'undefined' ? window : globalThis);
