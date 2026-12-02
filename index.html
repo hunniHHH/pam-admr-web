@@ -38,15 +38,61 @@ header p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
 details summary{cursor:pointer;font-weight:600;padding:2px 0}
 pre{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,Menlo,monospace;max-height:55vh;overflow:auto;background:var(--bg);border-radius:10px;padding:10px;border:1px solid var(--line)}
 footer{font-size:12px;color:var(--muted);text-align:center;display:flex;flex-direction:column;gap:4px;padding-top:4px}
+
+/* ===== Lagoon theme (v12): glass cards on a sunset lagoon, always dark ===== */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{--bg:rgba(2,28,24,.55);--panel:rgba(8,52,44,.52);--ink:#effaf5;--muted:#a9d3c5;--line:rgba(120,235,200,.28);--accent:#3fe0a5;--accent-ink:#03231a;--accent-soft:rgba(63,224,165,.16);--bad:#ffb4a8;--bad-bg:rgba(90,20,16,.7);--good:#8cf0bf;--good-bg:rgba(10,70,44,.7);--warn:#ffd98a;--warn-bg:rgba(80,58,10,.7);color-scheme:dark}
+html{background:#04332e}
+body{position:relative;min-height:100vh;background:transparent;font-family:var(--font);color:var(--ink)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+ radial-gradient(circle at 82% 7%,rgba(255,214,140,.95) 0,rgba(255,170,90,.55) 7%,rgba(255,150,80,0) 26%),
+ radial-gradient(ellipse at 20% 14%,rgba(255,170,120,.55),rgba(255,170,120,0) 40%),
+ linear-gradient(180deg,#3d7f9a 0,#58b3b4 13%,#27c2b0 24%,#0fa89a 40%,#07766f 66%,#043f3b 100%)}
+body::after{content:"";position:fixed;left:0;right:0;top:15%;height:90px;z-index:-1;opacity:.55;pointer-events:none;background:
+ linear-gradient(90deg,transparent 0,rgba(10,60,50,.9) 6%,transparent 14%,rgba(10,60,50,.9) 30%,transparent 38%,rgba(10,60,50,.85) 56%,transparent 66%,rgba(10,60,50,.9) 82%,transparent 94%);
+ -webkit-mask:linear-gradient(180deg,transparent,#000 45%,transparent);mask:linear-gradient(180deg,transparent,#000 45%,transparent);filter:blur(5px)}
+main{gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font:600 13px var(--head);letter-spacing:.32em;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.brand svg{width:34px;height:34px;filter:drop-shadow(0 0 8px rgba(120,255,215,.7))}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:rgba(10,40,36,.55);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:12.5px;color:#fff}
+.pill i{width:9px;height:9px;border-radius:50%;background:#3fe08a;box-shadow:0 0 8px #3fe08a}
+.hero{text-align:center;padding:14px 0 4px}
+.hero svg{width:72px;height:72px;filter:drop-shadow(0 0 14px rgba(120,255,215,.85))}
+.hero h1{font:700 40px/1.05 var(--head);margin:6px 0 2px;color:#fff;text-shadow:0 2px 16px rgba(0,60,50,.55)}
+.hero .sub{font:600 13px var(--head);letter-spacing:.28em;text-transform:uppercase;color:#e7fff7}
+.hero p{margin:10px 0 0;color:#e7fff7;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),var(--panel);border:1px solid rgba(160,255,225,.32);border-radius:22px;padding:16px;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 10px 34px rgba(0,40,36,.38),inset 0 1px 0 rgba(255,255,255,.18)}
+.label{color:#bff3e0}
+.seg{background:rgba(2,28,24,.4);border-radius:18px;padding:5px;gap:6px}
+.seg button{border-radius:14px;color:#d2f3e7;padding:13px 6px}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#5cf0b6,#2fcf94);color:#03231a;box-shadow:0 0 18px rgba(63,224,165,.55)}
+.btn{border-radius:999px;padding:16px;background:linear-gradient(180deg,#59f0b4,#25c38a);color:#03231a;box-shadow:0 0 22px rgba(63,224,165,.45),inset 0 1px 0 rgba(255,255,255,.5);letter-spacing:.01em}
+.btn.alt{background:rgba(63,224,165,.14);color:#dffff3;border:1px solid rgba(120,240,200,.45);box-shadow:none}
+select,input[type=text]{font-size:16px}
+#status{color:#d9f7ec}
+.check{border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+pre{background:rgba(2,28,24,.5);color:#dff7ee}
+footer{color:#cdeee2;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+footer .tag{letter-spacing:.34em;text-transform:uppercase;font-size:11px}
+.sec-h{display:flex;align-items:center;gap:12px}
+.sec-h b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#59f0b4,#25c38a);color:#03231a;font:700 17px var(--head);box-shadow:0 0 14px rgba(63,224,165,.6)}
+.sec-h span{font:600 17px var(--head);color:#fff}
+.sec-h small{display:block;font:400 13px var(--font);color:var(--muted)}
 </style>
 <main>
-  <header>
-    <h1>PAM ADMR Converter</h1>
-    <p>Boat Movement PDF to ADMR Excel. The PDF is read on your phone and is not uploaded anywhere.</p>
+  <div class="top">
+    <div class="brand"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40c8-9 14-9 22 0s14 9 22 0 8-6 8-6"/><path d="M12 26c7-7 12-7 19 0s12 7 19 0"/><path d="M32 6v14M26 12l6-6 6 6"/></svg><span>PAM</span></div>
+    <div class="pill"><i></i>Offline ready</div>
+  </div>
+  <header class="hero">
+    <svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40c8-9 14-9 22 0s14 9 22 0 8-6 8-6"/><path d="M12 26c7-7 12-7 19 0s12 7 19 0"/><path d="M32 6v14M26 12l6-6 6 6"/></svg>
+    <h1>PAM Link</h1>
+    <div class="sub">Boat Movement &rarr; ADMR</div>
+    <p>Select a Boat Movement PDF. Conversion happens on your phone, nothing is uploaded.</p>
   </header>
 
   <section class="card" aria-labelledby="m">
-    <div class="label" id="m">Report type</div>
+    <div class="sec-h"><b>1</b><div><span id="m">Select report</span><small>PM Draft = next day · AM Final = same day</small></div></div>
     <div class="seg" role="group" aria-label="Report type">
       <button id="pm" aria-pressed="true">PM Draft<small>next day</small></button>
       <button id="am" aria-pressed="false">AM Final<small>same day</small></button>
@@ -57,14 +103,14 @@ footer{font-size:12px;color:var(--muted);text-align:center;display:flex;flex-dir
     <button class="btn alt" id="save" hidden>Save Excel file</button>
     <button class="btn alt" id="savepdf" hidden>Make PDF (page-fitted)</button>
     <button class="btn alt" id="send" hidden>Send to my Google Sheet</button>
-    <div id="sendForm" hidden style="display:flex;flex-direction:column;gap:8px">
+    <div id="sendForm" hidden style="display:none;flex-direction:column;gap:8px">
       <input id="relaySecret" type="text" placeholder="Password" autocomplete="off" style="font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
       <button class="btn" id="sendGo">Send now</button>
     </div>
   </section>
 
   <section class="card" id="dayCard">
-    <h2 style="margin:0 0 6px;font-size:1rem">Print a day from the Google Sheet</h2>
+    <div class="sec-h"><b>2</b><div><span>Print a day</span><small>From your Google Sheet</small></div></div>
     <div style="font-size:.85rem;opacity:.75;margin-bottom:8px">No Boat Movement file needed. Enter the password, pick the day, make the PDF.</div>
     <div style="display:flex;flex-direction:column;gap:8px">
       <input id="dayPw" type="text" placeholder="Password" autocomplete="off" style="font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
@@ -85,7 +131,8 @@ footer{font-size:12px;color:var(--muted);text-align:center;display:flex;flex-dir
   </section>
 
   <footer>
-    <div>Version 11 · Developer: Hunain</div>
+    <div class="tag">Patina · Innovation · Excellence</div>
+    <div>Version 12 · Developer: Hunain</div>
     <div>Use at your own risk. Always check the Excel against the Boat Movement PDF before operational use.</div>
   </footer>
 </main>
