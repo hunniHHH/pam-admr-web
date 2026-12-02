@@ -5,12 +5,12 @@
  *
  * SETUP (once):
  *  1. Open your ADMR Google Sheet > Extensions > Apps Script. Delete the sample code and paste this file.
- *  2. Change SECRET below to any password you like (letters and numbers).
+ *  2. The secret is already set to PAM1994 (change it if you like).
  *  3. Left side: Services (+) > "Drive API" > Add. (Version v3.)
  *  4. Deploy > New deployment > type "Web app". Execute as: Me. Who has access: Anyone. Deploy, then Allow access.
  *  5. Copy the Web app URL. Paste it, with the secret, into the ADMR app.
  */
-const SECRET = 'CHANGE-THIS-SECRET';
+const SECRET = 'PAM1994';
 
 function doGet() { return json_({ ok: true, message: 'PAM ADMR relay is running.' }); }
 
