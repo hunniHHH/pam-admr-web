@@ -968,7 +968,21 @@ const A1 = (r, c) => colName(c) + (r + 1);
 function parseRef(a) { const m = /^([A-Z]+)(\d+)$/.exec(a); let c = 0; for (const ch of m[1]) c = c * 26 + ch.charCodeAt(0) - 64; return [parseInt(m[2], 10) - 1, c - 1]; }
 const BORDER = { 1: 'thin', 2: 'medium', 3: 'thick' };
 
-async function build(JSZipLib, templateB64, report, plan, year) {
+// A very narrow empty column A in front of the table (as in the ADMR sheet): shifts every cell, merge and column one to the right.
+const GAP_WIDTH = '1.0';
+function shiftRef(v) { return v.replace(/(\$?)([A-Z]{1,3})(\$?)(\d+)/g, (m, d1, col, d2, row) => d1 + colName(colIdx(col) + 1) + d2 + row); }
+function leftGap(xml) {
+  xml = xml.replace(/<c r="([A-Z]+)(\d+)"/g, (m, c, r) => '<c r="' + colName(colIdx(c) + 1) + r + '"');
+  xml = xml.replace(/ (ref|sqref|activeCell|topLeftCell)="([^"]*)"/g, (m, k, v) => ' ' + k + '="' + shiftRef(v) + '"');
+  xml = xml.replace(/ spans="[^"]*"/g, '');
+  const gap = '<col customWidth="1" min="1" max="1" width="' + GAP_WIDTH + '"/>';
+  if (/<cols>/.test(xml)) {
+    xml = xml.replace(/<cols>([\s\S]*?)<\/cols>/, (a, body) => '<cols>' + gap + body.replace(/<col [^>]*\/>/g, (e) => e.replace(/min="(\d+)"/, (x, n) => 'min="' + (+n + 1) + '"').replace(/max="(\d+)"/, (x, n) => 'max="' + (+n + 1) + '"')) + '</cols>');
+  } else xml = xml.replace('<sheetData>', '<cols>' + gap + '</cols><sheetData>');
+  return xml;
+}
+
+async function build(JSZipLib, templateB64, report, plan, year, xopts) {
   const NC = plan.cols || L.COLS; const EXTRA = plan.appended ? 1 : 0; const LASTT = L.COLS - 1; const INS = NC > L.COLS && plan.insertedAt !== -1 ? (plan.insertedAt != null ? plan.insertedAt : L.INSERT_AT) : -1;
   const tcol = (c) => (EXTRA && c === NC - 1 ? LASTT : INS < 0 || c < INS ? c : c - 1); // plan column -> template column (inserted column copies the one before it)
   const mvc = (c) => c + (INS >= 0 && c >= INS ? 1 : 0) + (EXTRA && c >= L.COLS ? 1 : 0); // template column -> sheet column
@@ -1129,6 +1143,7 @@ async function build(JSZipLib, templateB64, report, plan, year) {
   // styles back
   const putList = (tag, items) => { styles = styles.replace(new RegExp('<' + tag + '( [^>]*)?>[\\s\\S]*?</' + tag + '>'), (all, attrs) => '<' + tag + ' count="' + items.length + '"' + (attrs ? attrs.replace(/\s*count="\d+"/, '') : '') + '>' + items.join('') + '</' + tag + '>'); };
   putList('fonts', fonts); putList('fills', fills); putList('borders', borders); putList('cellXfs', xfs);
+  if (!xopts || xopts.gapColumn !== false) newSheet = leftGap(newSheet);
   zip.file('xl/styles.xml', styles); zip.file('xl/worksheets/sheet1.xml', newSheet);
   let wbx = await zip.file('xl/workbook.xml').async('string');
   zip.file('xl/workbook.xml', wbx.replace('name="Draft"', 'name="' + L.dayLabel(report.day) + '"'));
