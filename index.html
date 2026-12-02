@@ -132,7 +132,7 @@ footer .tag{letter-spacing:.34em;text-transform:uppercase;font-size:11px}
 
   <footer>
     <div class="tag">Patina · Innovation · Excellence</div>
-    <div>Version 13 · Developer: Hunain</div>
+    <div>Version 14 · Developer: Hunain</div>
     <div>Use at your own risk. Always check the Excel against the Boat Movement PDF before operational use.</div>
   </footer>
 </main>
@@ -166,7 +166,7 @@ async function run() {
     const doc = await pdfjs.getDocument({ data, verbosity: 0 }).promise;
     const ex = await AdmrAdapter.extract(pdfjs, doc);
     if (ex.chars.length === 0) throw new AdmrCore.CriticalException('No selectable PDF text detected (is this a scanned image?)');
-    { const L = {}; for (const c of ex.chars) { const k = Math.round(c.y / 3); (L[k] = L[k] || []).push(c); } dbg = 'Pages: ' + doc.numPages + ', characters: ' + ex.chars.length + '\nFirst lines of text found:\n' + Object.keys(L).map(Number).sort((a, b) => b - a).slice(0, 14).map((k) => L[k].sort((a, b) => a.x0 - b.x0).map((c) => c.text).join('')).join('\n'); }
+    { const L = {}; for (const c of ex.chars) { const k = Math.round(c.y / 3); (L[k] = L[k] || []).push(c); } const lines = Object.keys(L).map(Number).sort((a, b) => b - a).map((k) => L[k].sort((a, b) => a.x0 - b.x0).map((c) => c.text).join('')); const hit = lines.filter((s) => /arriv|depart|boat\s*movement|villa/i.test(s)).slice(0, 8); dbg = 'Pages: ' + doc.numPages + ', characters: ' + ex.chars.length + ', lines: ' + lines.length + '\nLines with Arrival/Departure/Villa: ' + (hit.length ? '\n' + hit.join('\n') : 'none') + '\n\nLast lines:\n' + lines.slice(0, 6).join('\n') + '\n\nFirst lines:\n' + lines.slice(-10).join('\n'); }
     const chars = ex.chars.map((c) => AdmrCore.Ch(c.x0, c.x1, c.y, c.size, c.text));
     const rects = ex.rects.map((r) => AdmrCore.Rect(r.x0, r.x1, r.y0, r.y1, r.filled));
     const report = AdmrCore.parse(chars, rects);
