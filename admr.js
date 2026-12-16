@@ -622,7 +622,7 @@ function directText(arrival, flight) { const n = placeName(flight); return n ? '
 function isDirect(rep, arrival, idx, g) {
   const boat = valueOf(rep, arrival, 'BOAT', idx, g).replace(/\n/g, ' ');
   if (/\bown\s*transfer\b/is.test(boat)) return true;
-  if (/\bteam\s*mate\s+ferry\b/is.test(boat)) return true; // Teammate Ferry: blue row at the bottom, like a direct transfer
+  if (/\btea+(?:m+\s*)+ate\s+ferry\b/is.test(boat)) return true; // Teammate Ferry: blue row at the bottom, like a direct transfer
   const name = placeName(valueOf(rep, arrival, 'FLIGHT', idx, g));
   if (name.toLowerCase() === 'rcm') return true;
   if (!arrival && g.villa && !NUMERIC_VILLA.test(g.villa) && name && !FLIGHT_CODE.test(name)) return true;
