@@ -619,6 +619,15 @@ const NUMERIC_VILLA = /^\d{1,4}[A-Za-z]?$/;
 const FLIGHT_CODE = /\b[A-Z]{1,2}\d{2,4}\b|\b\d[A-Z]\d{2,4}\b/;
 function placeName(f) { if (f == null) return ''; return f.replace(/\n/g, ' ').replace(/\b\d{1,2}:\d{2}\b/g, ' ').replace(/\b\d{6,8}\b/g, ' ').replace(/\s+/g, ' ').trim(); }
 function directText(arrival, flight) { const n = placeName(flight); return n ? 'Direct Transfer ' + (arrival ? 'from ' : 'to ') + n : 'Direct Transfer'; }
+// Arrival direct rows that share one flight cell with the villa above (e.g. Fari Campus over 315-318) take the same 'from' name.
+function directFrom(rep, g) {
+  let f = valueOf(rep, true, 'FLIGHT', g, rep.arrivals[g]);
+  for (let k = g - 1; k >= 0 && !placeName(f); k--) {
+    const pf = valueOf(rep, true, 'FLIGHT', k, rep.arrivals[k]);
+    if (placeName(pf)) { if (!FLIGHT_CODE.test(placeName(pf))) f = pf; break; }
+  }
+  return f;
+}
 function isDirect(rep, arrival, idx, g) {
   const boat = valueOf(rep, arrival, 'BOAT', idx, g).replace(/\n/g, ' ');
   if (/\bown\s*transfer\b/is.test(boat)) return true;
@@ -705,7 +714,7 @@ function build(rep0, mode, opts) {
     else if (kind[g] === 'DIRECT') {
       if (multi) p.merges.push([first[g], 0, last[g], 0]);
       p.merges.push([first[g], 2, last[g], 11]);
-      const dt = directText(true, valueOf(rep, true, 'FLIGHT', g, rep.arrivals[g]));
+      const dt = directText(true, directFrom(rep, g));
       put(p, first[g], 2, dt); p.fills.push([first[g], 0, last[g], 11, BLUE]);
       p.special.push('Arrivals villa ' + label0(rep.arrivals[g]) + ': ' + dt + ' (merged, light blue, moved to the bottom)');
     } else {
