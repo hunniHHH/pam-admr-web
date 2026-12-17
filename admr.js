@@ -625,6 +625,7 @@ function isDirect(rep, arrival, idx, g) {
   if (/\btea+(?:m+\s*)+ate\s+ferry\b/is.test(boat)) return true; // Teammate Ferry: blue row at the bottom, like a direct transfer
   const name = placeName(valueOf(rep, arrival, 'FLIGHT', idx, g));
   if (name.toLowerCase() === 'rcm') return true;
+  if (arrival && /\bfari\s*campus\b/i.test(name)) return true; // arrival flight 'Fari Campus': blue direct-transfer row, like RCM
   if (!arrival && g.villa && !NUMERIC_VILLA.test(g.villa) && name && !FLIGHT_CODE.test(name)) return true;
   return false;
 }
