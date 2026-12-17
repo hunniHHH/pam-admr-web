@@ -708,15 +708,26 @@ function build(rep0, mode, opts) {
     last[g] = r - 1; p.arrGroupEnds.push(last[g]);
     if (mode === AM) put(p, first[g], 0, grp.villa);
   }
+  let prevDirect = null;
   for (let g = 0; g < n; g++) {
     const multi = last[g] > first[g];
+    if (kind[g] !== 'DIRECT') prevDirect = null;
     if (kind[g] == null) { if (multi) for (const c of [0, 8, 9, 10, 11]) p.merges.push([first[g], c, last[g], c]); }
     else if (kind[g] === 'DIRECT') {
       if (multi) p.merges.push([first[g], 0, last[g], 0]);
-      p.merges.push([first[g], 2, last[g], 11]);
+      const own = placeName(valueOf(rep, true, 'FLIGHT', g, rep.arrivals[g]));
       const dt = directText(true, directFrom(rep, g));
-      put(p, first[g], 2, dt); p.fills.push([first[g], 0, last[g], 11, BLUE]);
-      p.special.push('Arrivals villa ' + label0(rep.arrivals[g]) + ': ' + dt + ' (merged, light blue, moved to the bottom)');
+      if (!own && prevDirect && prevDirect.endRow + 1 === first[g] && prevDirect.text === dt) {
+        // shares the flight cell of the villa above (e.g. Fari Campus over 315-318): one merged block, text written once
+        prevDirect.merge[2] = last[g]; prevDirect.endRow = last[g];
+        p.fills.push([first[g], 0, last[g], 11, BLUE]);
+        p.special.push('Arrivals villa ' + label0(rep.arrivals[g]) + ': joined the merged block above (' + dt + ')');
+      } else {
+        const mg = [first[g], 2, last[g], 11]; p.merges.push(mg);
+        put(p, first[g], 2, dt); p.fills.push([first[g], 0, last[g], 11, BLUE]);
+        prevDirect = { merge: mg, endRow: last[g], text: dt };
+        p.special.push('Arrivals villa ' + label0(rep.arrivals[g]) + ': ' + dt + ' (merged, light blue, moved to the bottom)');
+      }
     } else {
       if (multi) for (const c of [0, 11]) p.merges.push([first[g], c, last[g], c]);
       p.merges.push([first[g], 8, last[g], 10]);
@@ -1168,3 +1179,5 @@ async function build(JSZipLib, templateB64, report, plan, year, xopts) {
 const X = { build };
 if (typeof module !== 'undefined' && module.exports) module.exports = X; else root.AdmrXlsx = X;
 })(typeof self !== 'undefined' ? self : this);
+
+self.ADMR_BUILD = 21;
