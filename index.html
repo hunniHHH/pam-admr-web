@@ -130,7 +130,7 @@ footer .tag{letter-spacing:.34em;text-transform:uppercase;font-size:11px}
 
   <footer>
     <div class="tag">Patina · Innovation · Excellence</div>
-    <div>Version 17 · Developer: Hunain</div>
+    <div>Version 18 · Developer: Hunain</div>
     <div>Use at your own risk. Always check the Excel against the Boat Movement PDF before operational use.</div>
   </footer>
 </main>
@@ -189,7 +189,8 @@ async function run() {
     for (const g of report.arrivals) t += 'ARR ' + g.villa + ': ' + g.guests.length + ' | ' + g.flight.replace(/\n/g, ' ') + ' | ' + [g.essentialist, g.paree, g.boat].filter((x) => x.trim()).join('/') + '\n';
     for (const g of report.departures) t += 'DEP ' + g.villa + ': ' + g.guests.length + ' | ' + g.flight.replace(/\n/g, ' ') + ' | ' + g.agent.replace(/\n/g, ' ') + '\n';
     t += '\nIMPORTANT: verify the output against the Boat Movement PDF before operational use.';
-    result = { bytes, name };
+    result = { bytes, name, names: report.arrivals.concat(report.departures).flatMap((g) => g.guests.map((u) => u.name)) };
+    { const zz = await JSZip.loadAsync(bytes); const xs = await zz.file('xl/worksheets/sheet1.xml').async('string'); const flat = xs.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>'); const lost = result.names.filter((n) => !flat.includes(n)); if (lost.length) issues.push('Excel check: ' + lost.length + ' guest name(s) are missing from the Excel file: ' + lost.slice(0, 5).join(', ') + '. Do not use this file.'); else if (xs.split('<mergeCell ').length - 1 < 1) issues.push('Excel check: no merged cells were written.'); }
     showChecker(issues); $('details').textContent = t; $('detailsCard').hidden = false;
     $('status').textContent = 'Ready: ' + name; $('save').hidden = false; $('savepdf').hidden = false; $('send').hidden = false; $('sendForm').hidden = true; $('sendForm').style.display = 'none';
   } catch (e) {
@@ -213,7 +214,20 @@ async function relaySend(replace) {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ secret, tab, replace: !!replace, xlsx: btoa(bin) }) });
     const j = JSON.parse(await res.text());
     if (j.exists && !replace) { if (confirm('Tab ' + tab + ' already exists. Replace it with this report? The old tab will be deleted.')) { $('sendGo').disabled = false; return relaySend(true); } $('status').textContent = 'Cancelled. Nothing was changed.'; }
-    else $('status').textContent = j.ok ? 'Done: ' + j.message + ' Compare it with the PDF before use.' : 'Google Sheet not changed: ' + (j.error || j.message);
+    else if (!j.ok) $('status').textContent = 'Google Sheet not changed: ' + (j.error || j.message);
+    else {
+      $('status').textContent = 'Sent. Checking what arrived in the sheet…';
+      let msg = 'Done: ' + j.message + ' Compare it with the PDF before use.';
+      try {
+        const g = await relayCall({ action: 'getTab', secret, tab });
+        if (g.ok) {
+          const cells = []; for (const r of g.sheet.data[0].rowData || []) for (const c of r.values || []) if (c.formattedValue) cells.push(c.formattedValue);
+          const text = cells.join('\n'); const lost = (result.names || []).filter((n) => !text.includes(n));
+          msg = lost.length ? 'WARNING: Google Sheet is INCOMPLETE. ' + lost.length + ' of ' + result.names.length + ' guest names did not arrive (first missing: ' + lost[0] + '). Do not use that tab: use Save Excel, or send again.' : 'Done: ' + j.message + ' Checked: all ' + result.names.length + ' guest names arrived. Compare it with the PDF before use.';
+        }
+      } catch (e) { }
+      $('status').textContent = msg;
+    }
   } catch (e) { $('status').textContent = 'Could not reach your Google Sheet: ' + (e && e.message ? e.message : e) + '. Check the link and that access is set to Anyone.'; }
   $('sendGo').disabled = false;
 }
