@@ -228,6 +228,11 @@ function parseSection(sec, arrival, rep) {
     while (i + 1 < vl.length && ALPHA.test(t) && ALPHA.test(jtrim(lineText(vl[i + 1]))) && vl[i + 1].y - vl[i].y < u(10)) {
       const nx = jtrim(lineText(vl[i + 1])); t = t + ' ' + nx; y = (y + vl[i + 1].y) / 2; i++;
     }
+    // "219 / D/U / 302": a day-use villa move is kept together, as written, in one villa cell
+    if (/^\d+[A-Za-z]?$/.test(t) && i + 2 < vl.length && /^D\s*\/\s*U$/i.test(jtrim(lineText(vl[i + 1]))) && /^\d+[A-Za-z]?$/.test(jtrim(lineText(vl[i + 2])))
+        && vl[i + 2].y - vl[i].y < u(30)) {
+      t = t + '\nD/U\n' + collapse(jtrim(lineText(vl[i + 2]))); y = vl[i + 1].y; i += 2;
+    }
     if (t.length > 24) rep.warnings.push(label + ": unusual villa text '" + t + "' (check the PDF)");
     labelText.push(t); labelY.push(y);
   }
@@ -576,9 +581,8 @@ function flightRuns(rep, arrival, groups, us, mode) {
         const a = us[j], b = us[j + 1]; let join = false;
         if (a.g !== b.g && !a.split && !b.split && sameSpan(rep, arrival, 'FLIGHT', a.g, b.g)) join = true;
         else if (a.text.length > 0 && a.text === b.text && hasTime(a.text)) {
-          if (arrival) join = true;
-          else if (a.g === b.g) join = false;
-          else { const ba = valueOf(rep, false, 'BOAT', a.g, groups[a.g]), bb = valueOf(rep, false, 'BOAT', b.g, groups[b.g]); join = ba.length > 0 && ba === bb; }
+          if (a.g === b.g) join = false;
+          else { const ba = valueOf(rep, arrival, 'BOAT', a.g, groups[a.g]).replace(/\s+/g, ' ').trim(), bb = valueOf(rep, arrival, 'BOAT', b.g, groups[b.g]).replace(/\s+/g, ' ').trim(); join = arrival ? ba === bb : (ba.length > 0 && ba === bb); }
         }
         if (!join) break; j++;
       }
@@ -1180,4 +1184,4 @@ const X = { build };
 if (typeof module !== 'undefined' && module.exports) module.exports = X; else root.AdmrXlsx = X;
 })(typeof self !== 'undefined' ? self : this);
 
-self.ADMR_BUILD = 21;
+self.ADMR_BUILD = 23;
