@@ -875,7 +875,8 @@ const ordinal = (d) => { if (d % 100 >= 11 && d % 100 <= 13) return 'th'; switch
 const dayLabel = (d) => String(d).padStart(2, '0') + ordinal(d);
 const title = (d, mn, y) => 'Airport Daily Report (' + dayLabel(d) + ' ' + mn + ' ' + y + ')';
 
-const Layout = { ARR_START, DEP_HEADING, DEP_START, BOTTOM, COLS, INSERT_AT: 8, THIN, THICK, BLUE, GREEN, PM, AM, build, redRanges, boatLines, flightLines, ordinal, dayLabel, title, specialKind };
+const orderedArrivals = (rep0) => reorder(rep0, [0, 0]).arrivals;
+const Layout = { orderedArrivals, ARR_START, DEP_HEADING, DEP_START, BOTTOM, COLS, INSERT_AT: 8, THIN, THICK, BLUE, GREEN, PM, AM, build, redRanges, boatLines, flightLines, ordinal, dayLabel, title, specialKind };
 if (typeof module !== 'undefined' && module.exports) module.exports = Layout; else root.AdmrLayout = Layout;
 })(typeof self !== 'undefined' ? self : this);
 /* pdf.js -> glyph-level chars and cell rectangles (same shape the Android parser gets from PDFBox). */
@@ -1184,4 +1185,4 @@ const X = { build };
 if (typeof module !== 'undefined' && module.exports) module.exports = X; else root.AdmrXlsx = X;
 })(typeof self !== 'undefined' ? self : this);
 
-self.ADMR_BUILD = 23;
+self.ADMR_BUILD = 24;

@@ -122,6 +122,20 @@ footer .tag{letter-spacing:.34em;text-transform:uppercase;font-size:11px}
     </div>
   </section>
 
+  <section class="card" id="arrCard">
+    <div class="sec-h"><b>3</b><div><span>Arrange Detailed Arrival report</span><small>In Boat Movement order</small></div></div>
+    <div style="font-size:.85rem;opacity:.75;margin-bottom:8px">Pick the Boat Movement PDF and the “Arrivals: Detailed” report. You get the report back with only the Boat Movement villas, in the same order. Pages without a room number are left out.</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <input id="arrBoat" type="file" accept=".pdf,application/pdf" hidden>
+      <input id="arrDet" type="file" accept=".pdf,application/pdf" hidden>
+      <button class="btn alt" id="arrBoatBtn">1 · Choose Boat Movement PDF</button>
+      <button class="btn alt" id="arrDetBtn">2 · Choose Detailed Arrival report</button>
+      <button class="btn" id="arrGo" disabled>Arrange report</button>
+      <div id="arrStatus" role="status" aria-live="polite" style="font-size:.9rem"></div>
+      <pre id="arrInfo" hidden style="white-space:pre-wrap;font-size:.8rem;opacity:.85;margin:0"></pre>
+    </div>
+  </section>
+
   <div id="checker" class="check" hidden></div>
 
   <section class="card" id="detailsCard" hidden>
@@ -130,16 +144,16 @@ footer .tag{letter-spacing:.34em;text-transform:uppercase;font-size:11px}
 
   <footer>
     <div class="tag">Patina · Innovation · Excellence</div>
-    <div>Version 23 · Developer: Hunain <span id="eng"></span></div>
+    <div>Version 24 · Developer: Hunain <span id="eng"></span></div>
     <div>Use at your own risk. Always check the Excel against the Boat Movement PDF before operational use.</div>
   </footer>
 </main>
 
-<script src="polyfill.js?v=23"></script>
+<script src="polyfill.js?v=24"></script>
 <script src="jszip.min.js"></script>
-<script src="admr.js?v=23"></script>
+<script src="admr.js?v=24"></script>
 <script type="module">
-{ const e = document.getElementById('eng'); if (e) e.textContent = self.ADMR_BUILD === 23 ? '' : '· OLD CACHED ENGINE: close this tab completely and reopen it'; }
+{ const e = document.getElementById('eng'); if (e) e.textContent = self.ADMR_BUILD === 24 ? '' : '· OLD CACHED ENGINE: close this tab completely and reopen it'; }
 import * as pdfjs from './pdf.min.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc = './pdf.worker.min.mjs';
 // Run the PDF worker on the main thread so the polyfills above apply to it too (works on older iPhones).
@@ -255,7 +269,7 @@ $('savepdf').onclick = async () => {
   $('savepdf').disabled = true; $('status').textContent = 'Making the PDF…';
   try {
     if (!self.PDFLib) await loadScript('pdf-lib.min.js');
-    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=23');
+    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=24');
     const o = await AdmrPdf.make(JSZip, result.bytes, { paper: 'A4' });
     await giveFile(o.bytes, o.name, 'application/pdf');
     $('status').textContent = ($('status').textContent || '') + ' (' + o.pages + ' pages). Check it against the Boat Movement PDF before use.';
@@ -292,7 +306,7 @@ $('dayPdf').onclick = async () => {
     const j = await relayCall({ action: 'getTab', secret, tab });
     if (!j.ok) throw new Error(j.error || j.message || 'Failed');
     if (!self.PDFLib) await loadScript('pdf-lib.min.js');
-    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=23');
+    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=24');
     st.textContent = 'Making the PDF…';
     const o = await AdmrPdf.makeFromSheet(j.sheet, { paper: 'A4', tab });
     await giveFile(o.bytes, o.name, 'application/pdf');
@@ -307,11 +321,38 @@ $('xlsxFile').onchange = async () => {
   try {
     const bytes = new Uint8Array(await f.arrayBuffer());
     if (!self.PDFLib) await loadScript('pdf-lib.min.js');
-    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=23');
+    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=24');
     const o = await AdmrPdf.make(JSZip, bytes, { paper: 'A4', tab: f.name.replace(/\.xlsx$/i, '') });
     await giveFile(o.bytes, o.name, 'application/pdf');
     st.textContent = 'PDF ready: ' + o.name + ' (' + o.pages + ' pages). Check it before use.';
   } catch (e) { st.textContent = e && e.code === 'declined' ? 'Save cancelled.' : 'Could not make the PDF: ' + (e && e.message ? e.message : e); }
   $('xlsxFile').value = '';
+};
+
+/* 3 · Arrange the Detailed Arrival report in Boat Movement order */
+let arrBoat = null, arrDet = null;
+function arrRefresh() {
+  $('arrBoatBtn').textContent = arrBoat ? '1 · Boat Movement: ' + arrBoat.name : '1 · Choose Boat Movement PDF';
+  $('arrDetBtn').textContent = arrDet ? '2 · Detailed report: ' + arrDet.name : '2 · Choose Detailed Arrival report';
+  $('arrGo').disabled = !(arrBoat && arrDet);
+}
+$('arrBoatBtn').onclick = () => $('arrBoat').click(); $('arrDetBtn').onclick = () => $('arrDet').click();
+$('arrBoat').onchange = (e) => { arrBoat = e.target.files[0] || null; arrRefresh(); if (arrBoat && arrDet) $('arrGo').click(); };
+$('arrDet').onchange = (e) => { arrDet = e.target.files[0] || null; arrRefresh(); if (arrBoat && arrDet) $('arrGo').click(); };
+$('arrGo').onclick = async () => {
+  const st = $('arrStatus'), info = $('arrInfo'); if (!(arrBoat && arrDet)) return;
+  $('arrGo').disabled = true; info.hidden = true; st.textContent = 'Arranging…';
+  try {
+    if (!self.PDFLib) await loadScript('pdf-lib.min.js');
+    if (!self.AdmrArrange) await loadScript('arrange.js?v=24');
+    const boat = new Uint8Array(await arrBoat.arrayBuffer()), det = new Uint8Array(await arrDet.arrayBuffer());
+    const r = await AdmrArrange.arrange(pdfjs, boat, det);
+    const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const name = 'Detail-Arrival-Report-' + r.day + '-' + MON[r.month - 1] + '-arranged.pdf';
+    info.textContent = r.lines.join('\n'); info.hidden = false;
+    await giveFile(r.bytes, name, 'application/pdf');
+    st.textContent = 'Done: ' + name + ' (' + r.sheets + ' sheets).' + (r.missing.length ? ' NOT in the report: ' + r.missing.join(', ') + '.' : '') + ' Check it before use.';
+  } catch (e) { st.textContent = e && e.code === 'declined' ? 'Save cancelled.' : 'Could not arrange: ' + (e && e.message ? e.message : e); }
+  $('arrGo').disabled = !(arrBoat && arrDet);
 };
 </script>
