@@ -76,84 +76,191 @@ footer .tag{letter-spacing:.34em;text-transform:uppercase;font-size:11px}
 .sec-h b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#7bf5da,#34cfae);color:#022a2a;font:700 16px var(--head);box-shadow:0 0 14px rgba(95,240,208,.5)}
 .sec-h span{font:600 17px var(--head);color:#fff}
 .sec-h small{display:block;font:400 13px var(--font);color:var(--muted)}
+
+[hidden]{display:none!important}
+/* ===== v26 PAM Link: neon-green glass, large touch targets (matches the design picture) ===== */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{--g1:#46e24a;--g2:#0c9a24;--glass:rgba(5,44,50,.58);--glass2:rgba(8,60,62,.42);--edge:rgba(130,255,200,.34);--accent:#46e24a;--accent-ink:#ffffff;--muted:#bfe3d6;--line:rgba(130,255,200,.30)}
+html{font-size:18px;background:#03222c}
+body{font-size:1rem;padding-block:22px 40px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+body::before{background:
+ linear-gradient(90deg,rgba(2,30,38,0) 0,rgba(2,28,36,.55) 38%,rgba(2,26,34,.92) 70%),
+ linear-gradient(180deg,rgba(2,24,32,.15) 0,rgba(2,30,40,.55) 55%,rgba(2,26,34,.9) 100%),
+ url(bg.jpg) left top/cover no-repeat #04323a}
+main{max-width:600px;gap:16px}
+.top{align-items:flex-start}
+.hero{padding:0;text-align:left}
+.hero h1{white-space:nowrap;font:800 clamp(40px,11.5vw,62px)/1 var(--head);letter-spacing:-.02em;margin:0}
+.hero h1 b{color:var(--g1);text-shadow:0 0 26px rgba(70,226,74,.45)}
+.hero .sub{white-space:nowrap;font:700 clamp(11px,3vw,15px) var(--head);letter-spacing:.24em;margin-top:8px;color:#e9fbf3}
+.tools{display:flex;gap:clamp(6px,2vw,10px);margin-top:6px}
+.tool{position:relative;width:clamp(44px,12vw,56px);height:clamp(44px,12vw,56px);border-radius:16px;border:1px solid var(--edge);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03)),var(--glass);color:#dffaef;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 20px rgba(0,20,24,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.tool .ic{width:28px;height:28px}
+.tool .dot{position:absolute;top:9px;right:10px;width:12px;height:12px;border-radius:50%;background:#ff4a4a;box-shadow:0 0 8px #ff4a4a}
+.pop{background:var(--glass);border:1px solid var(--edge);border-radius:18px;padding:14px 16px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font-size:.95rem;line-height:1.5}
+.pop a{color:var(--g1);font-weight:700}
+.lede{margin:0;padding:2px 0 2px 16px;border-left:5px solid var(--g1);font:500 clamp(17px,4.6vw,21px)/1.35 var(--font);color:#f2fff8;text-shadow:0 1px 10px rgba(0,20,24,.7)}
+.ic{width:1.35em;height:1.35em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{border-radius:26px;padding:18px;gap:14px;border:1px solid var(--edge);background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.02)),var(--glass);box-shadow:0 14px 40px rgba(0,18,22,.5),inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(70,226,74,.06)}
+.card.collapsed .body{display:none}
+.card .body{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sec-h{gap:12px;cursor:pointer;align-items:center}
+.sec-h .tile{flex:none;width:62px;height:62px;border-radius:18px;display:grid;place-items:center;border:1px solid var(--edge);background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.02)),var(--glass2);color:#d9f9ea}
+.sec-h .tile .ic{width:32px;height:32px}
+.sec-h b{width:38px;height:38px;font-size:19px;background:linear-gradient(180deg,#5cf05c,#17ae2c);color:#fff;box-shadow:0 0 16px rgba(70,226,74,.6)}
+.sec-h .t{display:block;font:700 clamp(18px,4.8vw,23px)/1.15 var(--head);color:#fff}
+.sec-h small{font-size:clamp(13px,3.5vw,15px);margin-top:2px;color:var(--muted)}
+.sec-h > div{min-width:0;flex:1}
+.sec-h .chev{width:30px;height:30px;color:#e8fff4;transition:transform .2s}
+.card.collapsed .sec-h .chev{transform:rotate(180deg)}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:0;gap:0;background:rgba(2,26,32,.55);border:1px solid var(--edge);border-radius:20px;overflow:hidden}
+.seg button{font:700 clamp(19px,5vw,24px)/1.15 var(--font);padding:14px 6px;border-radius:0;color:#e9fbf3}
+.seg button small{font-size:clamp(14px,3.8vw,17px);font-weight:500;opacity:.9}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#56ee52,#0e9c25);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 20px rgba(70,226,74,.5)}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;font:700 clamp(19px,5vw,23px)/1.2 var(--font);padding:18px 16px;border-radius:18px;border:1px solid rgba(160,255,160,.55);background:linear-gradient(180deg,#4fea4e,#0d9a25);color:#fff;text-shadow:0 1px 2px rgba(0,60,10,.5);box-shadow:0 8px 24px rgba(20,170,50,.35),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn .ic{width:1.5em;height:1.5em}
+.btn.glass,.btn.alt{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.02)),var(--glass2);border:1px solid var(--edge);color:#effff6;text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 18px rgba(0,20,24,.35)}
+.actions{display:flex;gap:10px}
+.actions .btn{flex:1;flex-direction:column;gap:8px;padding:14px 6px;font-size:clamp(14px,3.9vw,17px);line-height:1.2;min-width:0;text-align:center}
+.actions .btn .ic{width:2em;height:2em}
+.actions .btn[hidden]{display:none}
+.field{display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:16px;border:1px solid var(--edge);background:rgba(2,26,32,.6)}
+.field .ic{width:26px;height:26px;color:#e6fff3}
+.field input{flex:1;min-width:0;border:0;background:transparent;color:#fff;font:600 clamp(19px,5vw,22px) var(--font);padding:16px 0;outline:none}
+.field input::placeholder{color:#9fc9bb;font-weight:500}
+#sendForm{display:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair .btn{font-size:clamp(17px,4.5vw,21px);padding:16px 10px}
+.pair .btn span{min-width:0}
+.selwrap{display:block}
+select#daySel{width:100%;height:100%;min-height:60px;font:700 clamp(19px,5vw,22px) var(--font);color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.02)),var(--glass2);border:1px solid var(--edge);border-radius:18px;padding:0 14px}
+select#daySel[hidden]{display:none}
+.selwrap:has(select[hidden]){display:none}
+.pair:has(.selwrap select[hidden]){grid-template-columns:1fr}
+.note{font-size:clamp(15px,4vw,17px);line-height:1.4;color:#e6faf1}
+#status,.sline{display:flex;gap:10px;align-items:flex-start;font-size:clamp(15px,4vw,17px);color:#e6faf1;min-height:0}
+#status::before{content:"";flex:none;width:22px;height:22px;margin-top:1px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6faf1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h6'/%3E%3C/svg%3E")}
+.sline:not(:empty)::before{content:"";flex:none;width:22px;height:22px;margin-top:1px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6faf1' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5v.1'/%3E%3C/svg%3E")}
+#arrInfo{white-space:pre-wrap;font-size:13px;margin:0;max-height:40vh}
+.check{display:block;position:relative;border-radius:22px;padding:16px 18px 16px 74px;font-size:clamp(16px,4.2vw,18px);min-height:78px}
+.check strong{font-size:clamp(21px,5.6vw,26px);font-weight:700;color:#fff;margin-bottom:2px}
+.check::before{content:"";position:absolute;left:18px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:no-repeat center/26px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"),linear-gradient(180deg,#56ee52,#0e9c25);box-shadow:0 0 16px rgba(70,226,74,.55)}
+.check.bad::before{background:no-repeat center/24px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 6v8M12 18v.1'/%3E%3C/svg%3E"),linear-gradient(180deg,#ff7a6b,#c62a1c);box-shadow:0 0 16px rgba(255,90,70,.5)}
+.check.good{background:linear-gradient(160deg,rgba(90,255,90,.22),rgba(10,120,30,.55));border:1px solid rgba(120,255,120,.7);color:#eaffea;box-shadow:0 0 22px rgba(70,226,74,.3)}
+#detailsCard{padding:0}
+#detailsCard summary{display:flex;align-items:center;gap:14px;list-style:none;padding:16px 18px;font:700 clamp(20px,5.4vw,24px) var(--head);cursor:pointer}
+#detailsCard summary::-webkit-details-marker{display:none}
+#detailsCard summary .ic{width:34px;height:34px}
+#detailsCard summary span{flex:1}
+#detailsCard summary .ic:last-child{width:28px;height:28px}
+#detailsCard pre{margin:0 16px 16px}
+footer{font-size:13px;line-height:1.5}
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-docsync" viewBox="0 0 24 24"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M13 3l5 5v2M8 12h4M8 16h3"/><path d="M21 15a4 4 0 0 0-7-2M14 11v2.5h2.5M14 17a4 4 0 0 0 7 2M21 21v-2.5h-2.5"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-xls" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8l6 8M15 8l-6 8M9 3v18"/></symbol>
+<symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><text x="12" y="17" font-size="5.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">PDF</text></symbol>
+<symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 14h16M10 9v12M15 9v12"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M21 3l-10.5 10"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17.5l9 5 9-5" opacity=".75"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+</defs></svg>
 <main>
   <div class="top">
-    <div class="brand"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40c8-9 14-9 22 0s14 9 22 0 8-6 8-6"/><path d="M12 26c7-7 12-7 19 0s12 7 19 0"/><path d="M32 6v14M26 12l6-6 6 6"/></svg><span>PAM</span></div>
-    <div class="pill"><i></i>Offline ready</div>
+    <header class="hero">
+      <h1>PAM <b>Link</b></h1>
+      <div class="sub">Boat Movement &bull; ADMR</div>
+    </header>
+    <div class="tools">
+      <button class="tool" id="tBell" aria-label="Notices"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><i class="dot"></i></button>
+      <button class="tool" id="tCloud" aria-label="Offline status"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg></button>
+      <button class="tool" id="tGear" aria-label="Settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
+    </div>
   </div>
-  <header class="hero">
-    <svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40c8-9 14-9 22 0s14 9 22 0 8-6 8-6"/><path d="M12 26c7-7 12-7 19 0s12 7 19 0"/><path d="M32 6v14M26 12l6-6 6 6"/></svg>
-    <h1>PAM <b>Link</b></h1>
-    <div class="sub">Boat Movement &rarr; ADMR</div>
-    <p>Select a Boat Movement PDF. Conversion happens on your phone, nothing is uploaded.</p>
-  </header>
+  <div id="pop" class="pop" hidden></div>
+  <p class="lede">Select a Boat Movement PDF, Conversion happens on your phone, nothing is uploaded.</p>
 
   <section class="card" aria-labelledby="m">
-    <div class="sec-h"><b>1</b><div><span id="m">Select report</span><small>PM Draft = next day · AM Final = same day</small></div></div>
+    <div class="sec-h" role="button" tabindex="0" aria-expanded="true"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-docsync"/></svg></span><b>1</b><div><span class="t"><span id="m">Select report</span></span><small>PM Draft = next day · AM Final = same day</small></div><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+    <div class="body">
     <div class="seg" role="group" aria-label="Report type">
-      <button id="pm" aria-pressed="true">PM Draft<small>next day</small></button>
-      <button id="am" aria-pressed="false">AM Final<small>same day</small></button>
+      <button id="pm" aria-pressed="true">PM Draft<small>(next day)</small></button>
+      <button id="am" aria-pressed="false">AM Final<small>(same day)</small></button>
     </div>
     <input id="file" type="file" accept="application/pdf,.pdf">
-    <button class="btn" id="pick">Choose Boat Movement PDF</button>
+    <button class="btn" id="pick"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span>Choose Boat Movement PDF</span></button>
     <div id="status" role="status" aria-live="polite">Pick a PDF to start.</div>
-    <button class="btn alt" id="save" hidden>Save Excel file</button>
-    <button class="btn alt" id="savepdf" hidden>Make PDF (page-fitted)</button>
-    <button class="btn alt" id="send" hidden>Send to my Google Sheet</button>
-    <div id="sendForm" hidden style="display:none;flex-direction:column;gap:8px">
-      <input id="relaySecret" type="text" placeholder="Password" autocomplete="off" style="font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
-      <button class="btn" id="sendGo">Send now</button>
+    <div class="actions">
+      <button class="btn glass" id="save" hidden><svg class="ic" aria-hidden="true"><use href="#i-xls"/></svg><span>Save<br>Excel file</span></button>
+      <button class="btn glass" id="savepdf" hidden><svg class="ic" aria-hidden="true"><use href="#i-pdf"/></svg><span>Make PDF<br>(page-fitted)</span></button>
+      <button class="btn glass" id="send" hidden><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg><span>Send to my<br>Google Sheet</span></button>
+      <button class="btn" id="sendGo" hidden><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span>Send now</span></button>
+    </div>
+    <div id="sendForm" hidden style="display:none">
+      <label class="field"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><input id="relaySecret" type="text" placeholder="Password" autocomplete="off"></label>
+    </div>
     </div>
   </section>
 
   <section class="card" id="dayCard">
-    <div class="sec-h"><b>2</b><div><span>Print a day</span><small>From your Google Sheet</small></div></div>
-    <div style="font-size:.85rem;opacity:.75;margin-bottom:8px">No Boat Movement file needed. Enter the password, pick the day, make the PDF.</div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <input id="dayPw" type="text" placeholder="Password" autocomplete="off" style="font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
-      <button class="btn alt" id="dayLoad">Load days</button>
-      <select id="daySel" hidden style="font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></select>
-      <button class="btn" id="dayPdf" hidden>Make PDF for this day</button>
-      <div style="font-size:.85rem;opacity:.75">Sheet not connected? Pick an ADMR Excel file instead:</div>
-      <input id="xlsxFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
-      <button class="btn alt" id="xlsxPdf">Make PDF from an Excel file</button>
-      <div id="dayStatus" role="status" aria-live="polite" style="font-size:.9rem"></div>
+    <div class="sec-h" role="button" tabindex="0" aria-expanded="true"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg></span><b>2</b><div><span class="t">Print a day</span><small>From your Google Sheet</small></div><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+    <div class="body">
+    <div class="note">No Boat Movement file needed. Enter the password, pick the day, make the PDF.</div>
+    <label class="field"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><input id="dayPw" type="text" placeholder="Password" autocomplete="off"></label>
+    <div class="pair">
+      <button class="btn glass" id="dayLoad"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Load days</span></button>
+      <span class="selwrap"><select id="daySel" hidden></select></span>
+    </div>
+    <button class="btn" id="dayPdf" hidden><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg><span>Make PDF for this day</span></button>
+    <div class="note">Sheet not connected? Pick an ADMR Excel file instead:</div>
+    <input id="xlsxFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <button class="btn glass" id="xlsxPdf"><svg class="ic" aria-hidden="true"><use href="#i-xls"/></svg><span>Make PDF from an Excel file</span></button>
+    <div id="dayStatus" class="sline" role="status" aria-live="polite"></div>
     </div>
   </section>
 
   <section class="card" id="arrCard">
-    <div class="sec-h"><b>3</b><div><span>Arrange Detailed Arrival report</span><small>In Boat Movement order</small></div></div>
-    <div style="font-size:.85rem;opacity:.75;margin-bottom:8px">Pick the Boat Movement PDF and the “Arrivals: Detailed” report. You get the report back with only the Boat Movement villas, in the same order. Pages without a room number are left out.</div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <input id="arrBoat" type="file" accept=".pdf,application/pdf" hidden>
-      <input id="arrDet" type="file" accept=".pdf,application/pdf" hidden>
-      <button class="btn alt" id="arrBoatBtn">1 · Choose Boat Movement PDF</button>
-      <button class="btn alt" id="arrDetBtn">2 · Choose Detailed Arrival report</button>
-      <button class="btn" id="arrGo" disabled>Arrange report</button>
-      <div id="arrStatus" role="status" aria-live="polite" style="font-size:.9rem"></div>
-      <pre id="arrInfo" hidden style="white-space:pre-wrap;font-size:.8rem;opacity:.85;margin:0"></pre>
+    <div class="sec-h" role="button" tabindex="0" aria-expanded="true"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span><b>3</b><div><span class="t">Arrange Detailed Arrival report</span><small>In Boat Movement order</small></div><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+    <div class="body">
+    <div class="note">Pick the Boat Movement PDF and the “Arrivals: Detailed” report. You get the report back with only the Boat Movement villas, in the same order. Pages without a room number are left out.</div>
+    <input id="arrBoat" type="file" accept=".pdf,application/pdf" hidden>
+    <input id="arrDet" type="file" accept=".pdf,application/pdf" hidden>
+    <div class="pair">
+      <button class="btn glass" id="arrBoatBtn"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span>1 · Boat Movement PDF</span></button>
+      <button class="btn glass" id="arrDetBtn"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span>2 · Detailed Arrival report</span></button>
+    </div>
+    <button class="btn" id="arrGo" disabled><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span>Arrange report</span></button>
+    <div id="arrStatus" class="sline" role="status" aria-live="polite"></div>
+    <pre id="arrInfo" hidden></pre>
     </div>
   </section>
 
   <div id="checker" class="check" hidden></div>
 
   <section class="card" id="detailsCard" hidden>
-    <details open><summary>Details</summary><pre id="details"></pre></details>
+    <details open><summary><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span>Details</span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><pre id="details"></pre></details>
   </section>
 
   <footer>
     <div class="tag">Patina · Innovation · Excellence</div>
-    <div>Version 25 · Developer: Hunain <span id="eng"></span></div>
+    <div>Version 26 · Developer: Hunain <span id="eng"></span></div>
     <div>Use at your own risk. Always check the Excel against the Boat Movement PDF before operational use.</div>
   </footer>
 </main>
 
-<script src="polyfill.js?v=25"></script>
+<script src="polyfill.js?v=26"></script>
 <script src="jszip.min.js"></script>
-<script src="admr.js?v=25"></script>
+<script src="admr.js?v=26"></script>
 <script type="module">
-{ const e = document.getElementById('eng'); if (e) e.textContent = self.ADMR_BUILD === 25 ? '' : '· OLD CACHED ENGINE: close this tab completely and reopen it'; }
+{ const e = document.getElementById('eng'); if (e) e.textContent = self.ADMR_BUILD === 26 ? '' : '· OLD CACHED ENGINE: close this tab completely and reopen it'; }
 import * as pdfjs from './pdf.min.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc = './pdf.worker.min.mjs';
 // Run the PDF worker on the main thread so the polyfills above apply to it too (works on older iPhones).
@@ -172,7 +279,7 @@ function showChecker(issues, err) {
   else { el.className = 'check good'; el.innerHTML = '<strong>No issues found</strong>Every room’s guest count matches the names found.'; }
 }
 async function run() {
-  if (busy) { again = true; return; } busy = true; result = null; $('save').hidden = true; $('savepdf').hidden = true; $('send').hidden = true; $('sendForm').style.display = 'none'; $('detailsCard').hidden = true; $('checker').hidden = true;
+  if (busy) { again = true; return; } busy = true; result = null; $('save').hidden = true; $('savepdf').hidden = true; $('send').hidden = true; $('sendForm').style.display = 'none'; $('sendGo').hidden = true; $('detailsCard').hidden = true; $('checker').hidden = true;
   $('status').textContent = 'Reading ' + file.name + '…'; let dbg = '';
   try {
     const data = new Uint8Array(await file.arrayBuffer());
@@ -207,7 +314,7 @@ async function run() {
     result = { bytes, name, names: report.arrivals.concat(report.departures).flatMap((g) => g.guests.map((u) => u.name)) };
     { const zz = await JSZip.loadAsync(bytes); const xs = await zz.file('xl/worksheets/sheet1.xml').async('string'); const flat = xs.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>'); const lost = result.names.filter((n) => !flat.includes(n)); if (lost.length) issues.push('Excel check: ' + lost.length + ' guest name(s) are missing from the Excel file: ' + lost.slice(0, 5).join(', ') + '. Do not use this file.'); else if (xs.split('<mergeCell ').length - 1 < 1) issues.push('Excel check: no merged cells were written.'); }
     showChecker(issues); $('details').textContent = t; $('detailsCard').hidden = false;
-    $('status').textContent = 'Ready: ' + name; $('save').hidden = false; $('savepdf').hidden = false; $('send').hidden = false; $('sendForm').hidden = true; $('sendForm').style.display = 'none';
+    $('status').textContent = 'Ready: ' + name; $('save').hidden = false; $('savepdf').hidden = false; $('send').hidden = false; $('sendForm').hidden = true; $('sendForm').style.display = 'none'; $('sendGo').hidden = true;
   } catch (e) {
     const msg = e && e.message ? e.message : String(e);
     $('status').textContent = 'Could not convert this PDF.'; showChecker([], msg);
@@ -216,7 +323,7 @@ async function run() {
 }
 const LS = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 $('relaySecret').value = LS.get('admr_relay_secret');
-$('send').onclick = () => { $('sendForm').style.display = $('sendForm').style.display === 'none' ? 'flex' : 'none'; };
+$('send').onclick = () => { const open = $('sendForm').style.display === 'none'; $('sendForm').hidden = !open; $('sendForm').style.display = open ? 'block' : 'none'; $('sendGo').hidden = !open; };
 const RELAY_URL = 'https://script.google.com/macros/s/AKfycbyF7J2dYIHD6rkENU0ucLRKwLqvslfw1XZJpvfKpNXYjgOVqVWg-ZR032mqfYCcFAFK/exec';
 async function relaySend(replace) {
   const url = RELAY_URL, secret = $('relaySecret').value.trim();
@@ -269,7 +376,7 @@ $('savepdf').onclick = async () => {
   $('savepdf').disabled = true; $('status').textContent = 'Making the PDF…';
   try {
     if (!self.PDFLib) await loadScript('pdf-lib.min.js');
-    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=25');
+    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=26');
     const o = await AdmrPdf.make(JSZip, result.bytes, { paper: 'A4' });
     await giveFile(o.bytes, o.name, 'application/pdf');
     $('status').textContent = ($('status').textContent || '') + ' (' + o.pages + ' pages). Check it against the Boat Movement PDF before use.';
@@ -306,7 +413,7 @@ $('dayPdf').onclick = async () => {
     const j = await relayCall({ action: 'getTab', secret, tab });
     if (!j.ok) throw new Error(j.error || j.message || 'Failed');
     if (!self.PDFLib) await loadScript('pdf-lib.min.js');
-    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=25');
+    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=26');
     st.textContent = 'Making the PDF…';
     const o = await AdmrPdf.makeFromSheet(j.sheet, { paper: 'A4', tab });
     await giveFile(o.bytes, o.name, 'application/pdf');
@@ -321,7 +428,7 @@ $('xlsxFile').onchange = async () => {
   try {
     const bytes = new Uint8Array(await f.arrayBuffer());
     if (!self.PDFLib) await loadScript('pdf-lib.min.js');
-    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=25');
+    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=26');
     const o = await AdmrPdf.make(JSZip, bytes, { paper: 'A4', tab: f.name.replace(/\.xlsx$/i, '') });
     await giveFile(o.bytes, o.name, 'application/pdf');
     st.textContent = 'PDF ready: ' + o.name + ' (' + o.pages + ' pages). Check it before use.';
@@ -332,8 +439,8 @@ $('xlsxFile').onchange = async () => {
 /* 3 · Arrange the Detailed Arrival report in Boat Movement order */
 let arrBoat = null, arrDet = null;
 function arrRefresh() {
-  $('arrBoatBtn').textContent = arrBoat ? '1 · Boat Movement: ' + arrBoat.name : '1 · Choose Boat Movement PDF';
-  $('arrDetBtn').textContent = arrDet ? '2 · Detailed report: ' + arrDet.name : '2 · Choose Detailed Arrival report';
+  $('arrBoatBtn').lastElementChild.textContent = arrBoat ? '1 · Boat Movement: ' + arrBoat.name : '1 · Boat Movement PDF';
+  $('arrDetBtn').lastElementChild.textContent = arrDet ? '2 · Detailed report: ' + arrDet.name : '2 · Detailed Arrival report';
   $('arrGo').disabled = !(arrBoat && arrDet);
 }
 $('arrBoatBtn').onclick = () => $('arrBoat').click(); $('arrDetBtn').onclick = () => $('arrDet').click();
@@ -344,7 +451,7 @@ $('arrGo').onclick = async () => {
   $('arrGo').disabled = true; info.hidden = true; st.textContent = 'Arranging…';
   try {
     if (!self.PDFLib) await loadScript('pdf-lib.min.js');
-    if (!self.AdmrArrange) await loadScript('arrange.js?v=25');
+    if (!self.AdmrArrange) await loadScript('arrange.js?v=26');
     const boat = new Uint8Array(await arrBoat.arrayBuffer()), det = new Uint8Array(await arrDet.arrayBuffer());
     const r = await AdmrArrange.arrange(pdfjs, boat, det);
     const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -355,4 +462,17 @@ $('arrGo').onclick = async () => {
   } catch (e) { st.textContent = e && e.code === 'declined' ? 'Save cancelled.' : 'Could not arrange: ' + (e && e.message ? e.message : e); }
   $('arrGo').disabled = !(arrBoat && arrDet);
 };
+
+/* v26: collapsible cards, top icon buttons */
+document.querySelectorAll('.sec-h').forEach((hd) => {
+  const tog = () => { const c = hd.closest('.card'); const on = c.classList.toggle('collapsed'); hd.setAttribute('aria-expanded', String(!on)); };
+  hd.onclick = tog; hd.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } };
+});
+{
+  const pop = $('pop'); let cur = '';
+  const show = (k, html) => { if (cur === k) { pop.hidden = true; cur = ''; return; } cur = k; pop.innerHTML = html; pop.hidden = false; };
+  $('tBell').onclick = () => { document.querySelector('#tBell .dot').hidden = true; show('b', 'No new notices.'); };
+  $('tCloud').onclick = () => show('c', 'Works offline. Conversion happens on your phone; nothing is uploaded unless you press Send.');
+  $('tGear').onclick = () => show('g', 'Version ' + (self.ADMR_BUILD || '') + ' &middot; <a href="admin.html">Admin: change the Google Sheet</a>');
+}
 </script>
