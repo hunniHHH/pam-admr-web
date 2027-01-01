@@ -4,7 +4,27 @@
   'use strict';
   var d = new Date(), on = d.getFullYear() === 2027 && d.getMonth() === 0 && (d.getDate() === 1 || d.getDate() === 2);
   if (!on && !/[?&]fireworks=1/.test(location.search)) return;
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // ---- big 3D "2027" floating in the background (stays after the fireworks end) ----
+  var st = document.createElement('style');
+  st.textContent = '#y27{position:fixed;left:0;right:0;top:27%;height:0;z-index:-1;pointer-events:none;perspective:750px;display:flex;justify-content:center;opacity:0;animation:y27in 2.5s ease-out .3s forwards}' +
+    '#y27 .rig{position:relative;transform-style:preserve-3d;animation:y27spin 10s ease-in-out infinite alternate' + (still ? ';animation:none;transform:rotateY(-14deg) rotateX(6deg)' : '') + '}' +
+    '#y27 b{position:absolute;left:50%;top:0;white-space:nowrap;transform-origin:50% 50%;font:900 min(40vw,200px)/1 "Inter","Segoe UI",system-ui,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}' +
+    '#y27 .fr{transform:translateX(-50%) translateZ(0);background:linear-gradient(180deg,#fff7d6 0%,#ffd86b 38%,#f3a92e 62%,#fff0b0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,205,90,.55)) drop-shadow(0 0 40px rgba(80,230,90,.25))}' +
+    'body.ny .card{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02)),rgba(4,26,24,.34)!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important}' +
+    '@keyframes y27in{to{opacity:.62}}' +
+    '@keyframes y27spin{0%{transform:translateY(-8px) rotateY(-30deg) rotateX(9deg)}50%{transform:translateY(8px) rotateY(0deg) rotateX(-3deg)}100%{transform:translateY(-4px) rotateY(30deg) rotateX(7deg)}}';
+  document.head.appendChild(st);
+  var yr = document.createElement('div'); yr.id = 'y27'; yr.setAttribute('aria-hidden', 'true');
+  var rig = '<div class="rig">', L;
+  for (L = 16; L >= 1; L--) {          // stacked copies = real depth (extrusion), darker toward the back
+    var sh = Math.round(120 - L * 5);
+    rig += '<b style="transform:translateX(-50%) translateZ(-' + (L * 3) + 'px);color:rgb(' + (sh + 60) + ',' + (sh * .66 | 0) + ',' + (sh * .15 | 0) + ')">2027</b>';
+  }
+  rig += '<b class="fr">2027</b></div>';
+  yr.innerHTML = rig; document.body.appendChild(yr); document.body.classList.add('ny');
+  if (still) return;
+
   function mk(z, blur) {
     var c = document.createElement('canvas');
     c.setAttribute('aria-hidden', 'true');
@@ -40,7 +60,7 @@
     if (document.hidden) { requestAnimationFrame(frame); return; }
     [ctxB, ctxF].forEach(function (c) { c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,' + (1 - Math.pow(.012, dt)) + ')'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'lighter'; });   // fading trails
     next -= dt;
-    if (next <= 0 && fired < TOTAL) { launch(fired === 2 || fired === 7 ? 1 : 0); fired++; next = rnd(.8, 1.5); }
+    if (next <= 0 && fired < TOTAL) { launch(fired === 2 || fired === 6 ? 1 : 0); fired++; next = rnd(.35, .65); }
     if (fired >= TOTAL && !rockets.length && !sparks.length && !flashes.length) { cvB.remove(); cvF.remove(); return; }   // done: 10 fireworks, then stop
     var i, r, p, g;
     for (i = rockets.length - 1; i >= 0; i--) {
