@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>PAM Link · Admin</title>
+<style>
+:root{color-scheme:dark;--bg:#141a17;--card:#1d2621;--line:#33443b;--ink:#eef3ee;--mut:#9fb0a5;--acc:#43725b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:20px 16px 48px}
+main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{margin:6px 0 0;font-size:1.5rem}p{margin:0;color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+input{font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+button{font:inherit;font-weight:600;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}button:disabled{opacity:.5}
+#out{font-size:.95rem;white-space:pre-wrap}.ok{color:#8fe0a8}.bad{color:#ff9b8a}
+</style></head><body><main>
+<h1>PAM Link · Admin</h1>
+<p>Change the Google Sheet that the converter sends to. Do this once each month.</p>
+<section class="card">
+  <label for="code">Master code</label><input id="code" type="password" autocomplete="off" placeholder="Master code">
+  <label for="link">New Google Sheet link</label><input id="link" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/…">
+  <button id="set">Change sheet</button>
+  <button class="alt" id="get">Which sheet is it using now?</button>
+  <div id="out" role="status" aria-live="polite"></div>
+</section>
+<p>The new sheet must be shared as Editor with hunain.hussain13@gmail.com, and must have a tab called “Draft”. Nothing is saved on this page.</p>
+<p><a href="./" style="color:var(--mut)">← Back to the converter</a></p>
+</main>
+<script>
+const RELAY_URL = 'https://script.google.com/macros/s/AKfycbyF7J2dYIHD6rkENU0ucLRKwLqvslfw1XZJpvfKpNXYjgOVqVWg-ZR032mqfYCcFAFK/exec';
+const $ = (i) => document.getElementById(i);
+async function call(body) {
+  const res = await fetch(RELAY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  return JSON.parse(await res.text());
+}
+async function go(action) {
+  const out = $('out'), admin = $('code').value.trim(), sheet = $('link').value.trim();
+  if (!admin) { out.className = 'bad'; out.textContent = 'Enter the master code.'; return; }
+  if (action === 'setSheet' && !/\/d\/[A-Za-z0-9_-]{20,}|^[A-Za-z0-9_-]{30,}$/.test(sheet)) { out.className = 'bad'; out.textContent = 'Paste the full Google Sheet link.'; return; }
+  $('set').disabled = $('get').disabled = true; out.className = ''; out.textContent = 'Working…';
+  try {
+    const j = await call({ action, admin, sheet });
+    out.className = j.ok ? 'ok' : 'bad'; out.textContent = j.ok ? j.message : (j.error || 'Failed');
+  } catch (e) { out.className = 'bad'; out.textContent = 'Could not reach the relay: ' + (e && e.message ? e.message : e); }
+  $('set').disabled = $('get').disabled = false;
+}
+$('set').onclick = () => go('setSheet'); $('get').onclick = () => go('getSheet');
+</script></body></html>
