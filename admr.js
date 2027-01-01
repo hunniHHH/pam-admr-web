@@ -164,7 +164,11 @@ function parseWords(words, sizes, rects) {
     if (!dm) dm = dateOf(date.text);
     else if (isD) { const d2 = dateOf(date.text); if (d2[0] !== dm[0] || d2[1] !== dm[1]) throw new CriticalException('Arrival and departure report dates disagree'); }
   }
-  if (!arrTitle) throw new CriticalException('Arrival heading not recognized');
+  if (!arrTitle) {
+    const all = words.map(w => norm(w.text)).join(' ');
+    if (/airport daily movement report/.test(all)) throw new CriticalException('This is already an ADMR report, not a Boat Movement PDF. Pick the Boat Movement PDF.');
+    throw new CriticalException('Arrival heading not recognized');
+  }
   if (!depTitle) throw new CriticalException('Departure heading not recognized');
   const rep = { day: dm[0], month: dm[1], arrivals: [], departures: [], warnings: [], checks: [], spans: [], cellsRead: false };
   const arrWords = [], depWords = [];
@@ -1186,4 +1190,4 @@ const X = { build };
 if (typeof module !== 'undefined' && module.exports) module.exports = X; else root.AdmrXlsx = X;
 })(typeof self !== 'undefined' ? self : this);
 
-self.ADMR_BUILD = 31;
+self.ADMR_BUILD = 32;

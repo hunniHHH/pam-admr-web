@@ -251,17 +251,17 @@ footer{font-size:13px;line-height:1.5}
 
   <footer>
     <div class="tag">Patina · Innovation · Excellence</div>
-    <div>Version 31 · Developer: Hunain <span id="eng"></span></div>
+    <div>Version 32 · Developer: Hunain <span id="eng"></span></div>
     <div>Use at your own risk. Always check the Excel against the Boat Movement PDF before operational use.</div>
   </footer>
 </main>
 
-<script src="polyfill.js?v=31"></script>
-<script src="fireworks.js?v=31" defer></script>
+<script src="polyfill.js?v=32"></script>
+<script src="fireworks.js?v=32" defer></script>
 <script src="jszip.min.js"></script>
-<script src="admr.js?v=31"></script>
+<script src="admr.js?v=32"></script>
 <script type="module">
-{ const e = document.getElementById('eng'); if (e) e.textContent = self.ADMR_BUILD === 31 ? '' : '· OLD CACHED ENGINE: close this tab completely and reopen it'; }
+{ const e = document.getElementById('eng'); if (e) e.textContent = self.ADMR_BUILD === 32 ? '' : '· OLD CACHED ENGINE: close this tab completely and reopen it'; }
 import * as pdfjs from './pdf.min.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc = './pdf.worker.min.mjs';
 // Run the PDF worker on the main thread so the polyfills above apply to it too (works on older iPhones).
@@ -377,7 +377,7 @@ $('savepdf').onclick = async () => {
   $('savepdf').disabled = true; $('status').textContent = 'Making the PDF…';
   try {
     if (!self.PDFLib) await loadScript('pdf-lib.min.js');
-    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=31');
+    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=32');
     const o = await AdmrPdf.make(JSZip, result.bytes, { paper: 'A4' });
     await giveFile(o.bytes, o.name, 'application/pdf');
     $('status').textContent = ($('status').textContent || '') + ' (' + o.pages + ' pages). Check it against the Boat Movement PDF before use.';
@@ -414,7 +414,7 @@ $('dayPdf').onclick = async () => {
     const j = await relayCall({ action: 'getTab', secret, tab });
     if (!j.ok) throw new Error(j.error || j.message || 'Failed');
     if (!self.PDFLib) await loadScript('pdf-lib.min.js');
-    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=31');
+    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=32');
     st.textContent = 'Making the PDF…';
     const o = await AdmrPdf.makeFromSheet(j.sheet, { paper: 'A4', tab });
     await giveFile(o.bytes, o.name, 'application/pdf');
@@ -429,7 +429,7 @@ $('xlsxFile').onchange = async () => {
   try {
     const bytes = new Uint8Array(await f.arrayBuffer());
     if (!self.PDFLib) await loadScript('pdf-lib.min.js');
-    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=31');
+    if (!self.AdmrPdf) await loadScript('pdfmaker.js?v=32');
     const o = await AdmrPdf.make(JSZip, bytes, { paper: 'A4', tab: f.name.replace(/\.xlsx$/i, '') });
     await giveFile(o.bytes, o.name, 'application/pdf');
     st.textContent = 'PDF ready: ' + o.name + ' (' + o.pages + ' pages). Check it before use.';
@@ -452,7 +452,7 @@ $('arrGo').onclick = async () => {
   $('arrGo').disabled = true; info.hidden = true; st.textContent = 'Arranging…';
   try {
     if (!self.PDFLib) await loadScript('pdf-lib.min.js');
-    if (!self.AdmrArrange) await loadScript('arrange.js?v=31');
+    if (!self.AdmrArrange) await loadScript('arrange.js?v=32');
     const boat = new Uint8Array(await arrBoat.arrayBuffer()), det = new Uint8Array(await arrDet.arrayBuffer());
     const r = await AdmrArrange.arrange(pdfjs, boat, det);
     const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
