@@ -16,7 +16,7 @@
   function size() { W = innerWidth; H = innerHeight; [[cvB, ctxB], [cvF, ctxF]].forEach(function (a) { a[0].width = W * DPR; a[0].height = H * DPR; a[1].setTransform(DPR, 0, 0, DPR, 0, 0); }); }
   size(); addEventListener('resize', size);
   var PAL = [[255, 214, 120], [255, 96, 80], [90, 230, 255], [120, 255, 140], [255, 150, 230], [255, 255, 255], [170, 140, 255], [255, 170, 60]];
-  var rockets = [], sparks = [], flashes = [], last = performance.now(), next = 0, nextF = 1.2, shake = 0, FOC = 520;
+  var rockets = [], sparks = [], flashes = [], last = performance.now(), next = 0, fired = 0, TOTAL = 10, shake = 0, FOC = 520;
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function launch(front) {
     if (front) rockets.push({ f: 1, sc: 1.5, x: rnd(W * .12, W * .5), y: H + 10, vx: rnd(-10, 10), vy: -rnd(H * .95, H * 1.2), tgt: rnd(H * .3, H * .5), col: PAL[(Math.random() * PAL.length) | 0], life: 0 });
@@ -39,8 +39,9 @@
     var dt = Math.min(.05, (now - last) / 1000); last = now;
     if (document.hidden) { requestAnimationFrame(frame); return; }
     [ctxB, ctxF].forEach(function (c) { c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,' + (1 - Math.pow(.012, dt)) + ')'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'lighter'; });   // fading trails
-    next -= dt; if (next <= 0) { launch(0); if (Math.random() < .5) launch(0); next = rnd(.5, 1.1); }
-    nextF -= dt; if (nextF <= 0) { launch(1); nextF = rnd(6, 9); }
+    next -= dt;
+    if (next <= 0 && fired < TOTAL) { launch(fired === 2 || fired === 7 ? 1 : 0); fired++; next = rnd(.8, 1.5); }
+    if (fired >= TOTAL && !rockets.length && !sparks.length && !flashes.length) { cvB.remove(); cvF.remove(); return; }   // done: 10 fireworks, then stop
     var i, r, p, g;
     for (i = rockets.length - 1; i >= 0; i--) {
       r = rockets[i]; ctx = r.f ? ctxF : ctxB; r.life += dt; r.vy *= Math.pow(.55, dt); r.x += r.vx * dt; r.y += r.vy * dt;
