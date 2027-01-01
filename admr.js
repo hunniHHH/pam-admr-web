@@ -1186,4 +1186,4 @@ const X = { build };
 if (typeof module !== 'undefined' && module.exports) module.exports = X; else root.AdmrXlsx = X;
 })(typeof self !== 'undefined' ? self : this);
 
-self.ADMR_BUILD = 27;
+self.ADMR_BUILD = 28;
